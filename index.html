@@ -1,63 +1,1131 @@
-
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>EscalaFlow | Gestor de Escalas</title>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#172554"><meta name="description" content="Gestor de escalas por filial, com banco online sincronizado, importação JSON, relatórios e exportação.">
+<script>
+  window.tailwind = window.tailwind || {};
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          tinta: { 900:'#172554', 800:'#1e3a8a', 700:'#1d4ed8' },
+          marca: { 50:'#eefcf7', 100:'#d2f7e9', 300:'#67dfb9', 500:'#0f766e', 600:'#0d9488', 700:'#115e59' },
+          aviso: { 50:'#fff4e5', 300:'#f3b35c', 600:'#c2660a' }
+        },
+        fontFamily: { sans: ['Inter','ui-sans-serif','system-ui','-apple-system','Segoe UI','Roboto','sans-serif'] }
+      }
+    }
+  };
+</script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
-/* CORREÇÃO DE CONTRASTE DOS BOTÕES DO ESCALAFLOW */
+  :root{
+    --abr-bg:#8bcab2; --abr-tx:#0e9219;
+    --int-bg:#ede9fe; --int-tx:#5b21b6;
+    --int2-bg:#fae8ff; --int2-tx:#645306;
+    --int3-bg:#e0f2fe; --int3-tx:#075985;
+    --fec-bg:#ffe4e6; --fec-tx:#9f1239;
+    --fol-bg:#eef1f6; --fol-tx:#48506b;
+    --ok-bg:#d2f7e9;  --ok-tx:#115e59;
+    --erro-bg:#fee2e2;--erro-tx:#b91c1c;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  ::-webkit-scrollbar{height:10px;width:10px}
+  ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
 
-/* Cor padrão para botões */
-button {
-    color: #172554;
-}
+  .aba{border-bottom:3px solid transparent}
+  .aba.ativa{border-color:#0f766e;color:#115e59;font-weight:700}
+  .painel{display:none}
+  .painel.ativo{display:block}
 
-/* Botões com fundo azul escuro */
-button.bg-tinta-800,
-button.bg-tinta-700,
-button.bg-slate-900,
-header button {
-    color: #ffffff;
-}
+  .chip{padding:2px 9px;border-radius:999px;font-weight:700;font-size:11px}
+  .chip.abr{background:var(--abr-bg);color:var(--abr-tx)}
+  .chip.int{background:var(--int-bg);color:var(--int-tx)}
+  .chip.int2{background:var(--int2-bg);color:var(--int2-tx)}
+  .chip.int3{background:var(--int3-bg);color:var(--int3-tx)}
+  .chip.fec{background:var(--fec-bg);color:var(--fec-tx)}
+  .chip.fol{background:var(--fol-bg);color:var(--fol-tx)}
 
-/* Botões com fundo verde */
-button.bg-marca-500,
-button.bg-marca-600 {
-    color: #ffffff;
-}
+  .grade-wrap{overflow-x:auto;border-radius:12px;border:1px solid #e2e8f0}
+  table.grade{border-collapse:collapse;width:max-content;min-width:100%}
+  table.grade th,table.grade td{border-bottom:1px solid #e9edf3;border-right:1px solid #e9edf3;padding:0;text-align:center}
+  table.grade th{background:#f8fafc;font-weight:700;font-size:11px;padding:5px 2px;min-width:44px;color:#475569}
+  table.grade th.nome,table.grade td.nome{position:sticky;left:0;background:#fff;z-index:2;text-align:left;min-width:168px;padding:7px 10px}
+  table.grade th.nome{background:#f8fafc;z-index:3}
+  table.grade th.fds,table.grade td.fds{background:#f8fafc}
+  table.grade th.inicio-semana,table.grade td.inicio-semana{border-left:2px solid #cbd5e1}
+  table.grade select{width:100%;border:none;padding:9px 2px;font-size:12px;text-align:center;background:transparent;font-weight:600;color:#334155}
+  table.grade select.abr{background:var(--abr-bg);color:var(--abr-tx)}
+  table.grade select.int{background:var(--int-bg);color:var(--int-tx)}
+  table.grade select.int2{background:var(--int2-bg);color:var(--int2-tx)}
+  table.grade select.int3{background:var(--int3-bg);color:var(--int3-tx)}
+  table.grade select.fec{background:var(--fec-bg);color:var(--fec-tx)}
+  table.grade select.fol{background:var(--fol-bg);color:var(--fol-tx)}
+  .sub{color:#94a3b8;font-size:10px;font-weight:500;display:block}
+  .remover{border:none;background:none;color:#be123c;cursor:pointer;padding:0 4px;font-size:16px;line-height:1}
+  tfoot td{font-size:11px;font-weight:700;background:#f8fafc;padding:6px 2px}
+  tfoot td.nome{text-align:left;padding:6px 10px;position:sticky;left:0;background:#f8fafc}
+  tfoot td.ok{color:var(--ok-tx);background:var(--ok-bg)}
+  tfoot td.ruim{color:var(--erro-tx);background:var(--erro-bg)}
 
-/* Botão de sugestão de escala */
-button.bg-marca-500.text-tinta-900 {
-    color: #172554;
-}
+  table.lista{border-collapse:collapse;width:100%}
+  table.lista th,table.lista td{border-bottom:1px solid #e9edf3;padding:8px;text-align:left;vertical-align:top;font-size:13px}
+  table.lista th{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.03em}
+  .dia-folga{background:var(--fol-bg);color:var(--fol-tx);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700}
 
-/* Botões de fundo branco */
-button.bg-white,
-#menu-dados button {
-    color: #1e293b;
-}
+  .kpi b{display:block;font-size:26px;color:#172554}
+  .alerta.erro{background:var(--erro-bg);color:var(--erro-tx)}
+  .alerta.ok{background:var(--ok-bg);color:var(--ok-tx)}
 
-/* Botões de cancelar e botões neutros */
-button.border-slate-300,
-button.border-slate-200 {
-    color: #334155;
-}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172554;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;font-size:13px}
+  .toast.ativo{opacity:1}
 
-/* Botão de exclusão */
-button.text-rose-300 {
-    color: #fda4af;
-}
-
-/* Botão de sair */
-#btn-sair {
-    color: #ffffff;
-}
-
-/* Garantir legibilidade dos botões desabilitados */
-button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
-
-/* Garantir contraste dos textos ao passar o mouse */
-button:hover {
-    text-decoration: none;
-}
+  @media print{
+    .nao-imprimir, header .area-acoes, .abas, #seletor-mes{display:none !important}
+    body{background:#fff;font-size:10px}
+    main{padding:0 !important;max-width:none !important}
+    .painel{display:none !important}
+    #painel-escala{display:block !important}
+    body[data-pg-folgas="1"] #painel-folgas{display:block !important;margin-top:6mm}
+    body[data-pg-conf="1"] #painel-conferencia{display:block !important;margin-top:6mm}
+    body[data-pg-legenda="0"] .legenda{display:none !important}
+    body[data-pg-pessoas="0"] table.grade th.nome,body[data-pg-pessoas="0"] table.grade td.nome,body[data-pg-pessoas="0"] tfoot td.nome{display:none !important}
+    body[data-pg-dias="0"] table.grade thead th:not(.nome),body[data-pg-dias="0"] table.grade tbody td:not(.nome){display:none !important}
+    body[data-pg-cobertura="0"] table.grade tfoot{display:none !important}
+    .card{border:none !important;padding:0 !important;box-shadow:none !important}
+    @page{size:A4 landscape;margin:6mm}
+    table.grade th.nome,table.grade td.nome{position:static}
+    .grade-wrap{overflow:visible;border:none}
+    table.grade{width:100%;min-width:0;table-layout:fixed}
+    table.grade th,table.grade td{min-width:0 !important}
+    table.grade th.nome,table.grade td.nome{width:32mm;min-width:32mm !important;font-size:15px;padding:0 3mm}
+    table.grade select{font-size:13px;font-weight:700;padding:0;text-align-last:center}
+  }
 </style>
+<style id="escalaflow-contraste-botoes">
+  /* Contraste dos controles sem sobrescrever exceções de cor intencionais. */
+  button { color: #172554; }
+  button.bg-tinta-800, button.bg-tinta-700, button.bg-slate-900,
+  #btn-sair { color: #ffffff; }
+  button.bg-marca-500, button.bg-marca-600 { color: #ffffff; }
+  #btn-gerar { color: #172554; }
+  #btn-filial-excluir, #btn-limpar { color: #fda4af; }
+  #menu-dados button, button.bg-white,
+  button.border-slate-300, button.border-slate-200 { color: #334155; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button:hover { text-decoration: none; }
+  @media print {
+    button, input, select { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800 overflow-hidden" data-pg-folgas="0" data-pg-conf="0" data-pg-legenda="1">
+<div id="auth-screen" class="fixed inset-0 z-[100] flex hidden items-center justify-center bg-slate-950/90 p-4">
+  <form id="auth-form" class="w-full max-w-sm rounded-2xl bg-white p-7 shadow-2xl space-y-4">
+    <div class="text-center"><div class="text-3xl mb-2">🔐</div><h1 class="text-2xl font-bold text-slate-900">Acesso restrito</h1><p class="text-sm text-slate-500 mt-1">Entre com um dos dois usuários autorizados</p></div>
+    <label class="block text-sm font-semibold text-slate-700">E-mail do usuário<input id="auth-email" type="email" required autocomplete="username" class="mt-1 w-full rounded-lg border border-slate-300 p-3"></label>
+    <label class="block text-sm font-semibold text-slate-700">Senha<input id="auth-password" type="password" required autocomplete="current-password" class="mt-1 w-full rounded-lg border border-slate-300 p-3"></label>
+    <button id="auth-submit" type="submit" class="w-full rounded-lg bg-teal-700 p-3 font-bold text-white hover:bg-teal-800">Entrar</button>
+    <p id="auth-message" class="text-center text-sm text-rose-700" role="status"></p>
+    <p class="text-xs text-center text-slate-500">Cadastro público desativado. Somente contas criadas pelo administrador podem acessar.</p>
+  </form>
+</div>
+
+<header class="sticky top-0 z-20 bg-tinta-900 text-slate-100 border-b-4 border-marca-500">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3 justify-between">
+    <div class="flex items-center gap-2">
+      <span class="h-8 w-8 rounded-lg bg-marca-500 flex items-center justify-center font-black text-tinta-900">E</span>
+      <h1 class="font-bold text-lg tracking-tight">Gestor de Escalas</h1>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <select id="sel-filial" class="bg-tinta-800 border border-tinta-700 rounded-lg px-2 py-1.5 text-sm"></select>
+      <button id="btn-filial-nova" class="nao-imprimir text-xs px-2 py-1.5 rounded-lg bg-tinta-800 hover:bg-tinta-700 border border-tinta-700" title="Nova filial">+ filial</button>
+      <button id="btn-filial-renomear" class="nao-imprimir text-xs px-2 py-1.5 rounded-lg bg-tinta-800 hover:bg-tinta-700 border border-tinta-700" title="Renomear filial">renomear</button>
+      <button id="btn-filial-excluir" class="nao-imprimir text-xs px-2 py-1.5 rounded-lg bg-tinta-800 hover:bg-tinta-700 border border-tinta-700 text-rose-300" title="Excluir filial">excluir</button>
+    </div>
+  </div>
+  <div class="max-w-6xl mx-auto px-4 pb-3 flex flex-wrap items-center gap-3 justify-between">
+    <div class="flex items-center gap-2">
+      <button id="mes-ant" class="h-8 w-8 rounded-lg bg-tinta-800 hover:bg-tinta-700" aria-label="Mês anterior">&#9664;</button>
+      <span id="titulo-mes" class="font-semibold min-w-[150px] text-center"></span><input id="seletor-mes" type="month" aria-label="Selecionar mês para visualizar e imprimir" class="text-xs rounded-lg px-2 py-1 text-slate-900 bg-white">
+      <button id="mes-prox" class="h-8 w-8 rounded-lg bg-tinta-800 hover:bg-tinta-700" aria-label="Próximo mês">&#9654;</button>
+    </div>
+    <div class="area-acoes flex flex-wrap gap-2">
+      <button id="btn-gerar" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-marca-500 hover:bg-marca-600 text-tinta-900 font-bold">Sugerir vazios</button>
+      <button id="btn-limpar" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-tinta-800 hover:bg-tinta-700 text-rose-300 border border-tinta-700">Limpar mês</button>
+      <button id="btn-imprimir" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-tinta-800 hover:bg-tinta-700 border border-tinta-700">Imprimir / PDF</button>
+      <button id="btn-excel" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-tinta-800 hover:bg-tinta-700 border border-tinta-700">Excel</button>
+      <div class="relative">
+        <button id="btn-dados" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-tinta-800 hover:bg-tinta-700 border border-tinta-700">Dados ▾</button>
+        <div id="menu-dados" class="hidden absolute right-0 mt-1 w-56 bg-white text-slate-800 rounded-lg shadow-xl border border-slate-200 overflow-hidden text-sm z-30">
+          <button id="btn-exportar" class="w-full text-left px-3 py-2 hover:bg-slate-100">Exportar esta filial (JSON)</button>
+          <button id="btn-importar" class="w-full text-left px-3 py-2 hover:bg-slate-100">Importar JSON nesta filial</button>
+          <hr class="border-slate-200">
+          <button id="btn-backup-exportar" class="w-full text-left px-3 py-2 hover:bg-slate-100">Exportar backup completo</button>
+          <button id="btn-backup-importar" class="w-full text-left px-3 py-2 hover:bg-slate-100">Importar backup completo (JSON)</button><hr class="border-slate-200"><button id="btn-sql-exportar" class="w-full text-left px-3 py-2 hover:bg-slate-100">Exportar banco SQLite (.sqlite)</button><button id="btn-sql-importar" class="w-full text-left px-3 py-2 hover:bg-slate-100">Importar banco SQLite (.sqlite)</button>
+        </div>
+      </div>
+      <input type="file" id="arq-importar" accept="application/json" hidden>
+      <input type="file" id="arq-backup" accept="application/json" hidden><input type="file" id="arq-sqlite" accept=".sqlite,.db,application/octet-stream" hidden>
+    </div>
+  </div>
+<button id="btn-sair" class="hidden fixed right-4 bottom-4 z-40 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-lg">Sair</button>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 py-5">
+  <div class="abas nao-imprimir flex gap-5 mb-4 border-b border-slate-300">
+    <button class="aba ativa py-2 text-sm" data-aba="escala">Escala</button>
+    <button class="aba py-2 text-sm" data-aba="folgas">Folgas</button>
+    <button class="aba py-2 text-sm" data-aba="conferencia">Conferência</button>
+  </div>
+
+  <section class="painel ativo" id="painel-escala">
+    <div class="card bg-white border border-slate-200 rounded-xl p-4 mb-4 shadow-sm">
+      <div class="mb-3 text-sm">
+        <strong>Filial:</strong> <span id="rotulo-filial" class="font-semibold text-marca-700"></span>
+      </div>
+      <div class="legenda flex flex-wrap gap-2 items-center text-xs text-slate-500 mb-3">
+        <span class="chip abr">ABR</span> Abertura
+        <span class="chip int">INT</span> Interm.
+        <span class="chip int2">INT 2</span> Interm. 2
+        <span class="chip int3">INT 3</span> Interm. 3
+        <span class="chip fec">FEC</span> Fechamento
+        <span class="chip fol">FOL</span> Folga
+      </div>
+      <div class="grade-wrap"><table class="grade" id="grade"></table></div>
+      <div class="nao-imprimir mt-3 flex flex-wrap gap-2 items-center">
+        <input type="text" id="novo-nome" placeholder="Nome da pessoa" maxlength="30" class="border border-slate-300 rounded-lg px-2 py-1.5 text-sm">
+        <button id="btn-adicionar" class="text-sm px-3 py-1.5 rounded-lg bg-marca-500 hover:bg-marca-600 text-white font-semibold">Adicionar pessoa</button>
+        <span class="text-xs text-slate-400">Clique em × na linha para remover alguém.</span>
+      </div>
+      <details class="nao-imprimir mt-4">
+        <summary class="cursor-pointer text-sm font-semibold text-slate-600">Configurações da escala</summary>
+        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+          <label class="flex flex-col gap-1">Abertura (ABR)<input id="hor-abr" class="border border-slate-300 rounded-lg px-2 py-1.5"></label>
+          <label class="flex flex-col gap-1">Interm. (INT)<input id="hor-int" class="border border-slate-300 rounded-lg px-2 py-1.5"></label>
+          <label class="flex flex-col gap-1">Interm. 2 (INT 2)<input id="hor-int2" class="border border-slate-300 rounded-lg px-2 py-1.5"></label>
+          <label class="flex flex-col gap-1">Interm. 3 (INT 3)<input id="hor-int3" class="border border-slate-300 rounded-lg px-2 py-1.5"></label>
+          <label class="flex flex-col gap-1">Fechamento (FEC)<input id="hor-fec" class="border border-slate-300 rounded-lg px-2 py-1.5"></label>
+          <label class="flex flex-col gap-1">Pessoas na abertura<input id="nec-abr" inputmode="numeric" class="border border-slate-300 rounded-lg px-2 py-1.5"></label>
+          <label class="flex flex-col gap-1">Pessoas no fechamento<input id="nec-fec" inputmode="numeric" class="border border-slate-300 rounded-lg px-2 py-1.5"></label>
+          <label class="flex flex-col gap-1">Máx. dias/semana<input id="max-sem" inputmode="numeric" class="border border-slate-300 rounded-lg px-2 py-1.5"></label>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="painel" id="painel-folgas">
+    <div class="card bg-white border border-slate-200 rounded-xl p-4 shadow-sm overflow-x-auto">
+      <table class="lista" id="tabela-folgas"></table>
+    </div>
+  </section>
+
+  <section class="painel" id="painel-conferencia">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4" id="resumo"></div>
+    <div class="card bg-white border border-slate-200 rounded-xl p-4 shadow-sm" id="lista-problemas"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<div id="modal-imprimir" class="hidden fixed inset-0 bg-slate-900/40 flex items-center justify-center z-40 nao-imprimir">
+  <div class="bg-white rounded-xl p-5 max-w-sm w-[92%]">
+    <h2 class="font-bold mb-3">Imprimir escala mensal</h2><label class="block text-sm mb-3">Mês de referência<input id="mes-impressao" type="month" class="block w-full mt-1 border rounded-lg p-2"></label>
+    <label class="flex items-center gap-2 mb-2 text-sm"><input type="checkbox" id="chk-pessoas" checked> Nomes da equipe</label>
+    <label class="flex items-center gap-2 mb-2 text-sm"><input type="checkbox" id="chk-dias" checked> Dias e turnos</label>
+    <label class="flex items-center gap-2 mb-2 text-sm"><input type="checkbox" id="chk-cobertura" checked> Resumo de cobertura (abertura/fechamento)</label>
+    <label class="flex items-center gap-2 mb-2 text-sm"><input type="checkbox" id="chk-legenda" checked> Legenda de turnos</label>
+    <label class="flex items-center gap-2 mb-2 text-sm"><input type="checkbox" id="chk-folgas"> Lista de folgas por pessoa</label>
+    <label class="flex items-center gap-2 mb-4 text-sm"><input type="checkbox" id="chk-conf"> Conferência / pendências</label>
+    <div class="flex gap-2 justify-end">
+      <button id="btn-imprimir-cancelar" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm">Cancelar</button>
+      <button id="btn-imprimir-ok" class="px-3 py-1.5 rounded-lg bg-marca-500 text-white text-sm font-semibold">Gerar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= Núcleo puro da escala 5x2 (sem DOM) ================= */
+(function (root) {
+  'use strict';
+  var ABR='ABR', FEC='FEC', INT='INT', INT2='INT2', INT3='INT3', FOL='FOL';
+  var VALORES = ['', ABR, INT, INT2, INT3, FEC, FOL];
+  var TRABALHO = [ABR, INT, INT2, INT3, FEC];
+  var EQUIPE_PADRAO = ['Barbara','Fabiana','Tatiane','Evelim','Iasmim','Sandra'];
+
+  function criarEstadoMes(ano, mes, equipe) {
+    return {
+      ano: ano, mes: mes, equipe: (equipe || EQUIPE_PADRAO).slice(),
+      necessarioAbertura: 2, necessarioFechamento: 2, maxDiasSemana: 5,
+      horarios: { ABR:'09:00–17:00', INT:'11:00–19:00', INT2:'12:00–20:00', INT3:'10:00–18:00', FEC:'14:00–22:00' },
+      celulas: {}
+    };
+  }
+  function diasNoMes(ano, mes){ return new Date(Date.UTC(ano, mes+1, 0)).getUTCDate(); }
+  function numDia(ano, mes, dia){ return Date.UTC(ano, mes, dia)/86400000; }
+  function diaSemana(ano, mes, dia){ return (numDia(ano,mes,dia)+4)%7; }
+  function indiceSemana(ano, mes, dia){ return Math.floor((numDia(ano,mes,dia)+3)/7); }
+  function valor(estado, nome, dia){ var l = estado.celulas[nome]; return (l && l[dia]) || ''; }
+  function definir(estado, nome, dia, v){
+    if (VALORES.indexOf(v) === -1) throw new Error('Valor inválido: '+v);
+    if (!estado.celulas[nome]) estado.celulas[nome] = {};
+    estado.celulas[nome][dia] = v;
+  }
+  function trabalhadoNaSemana(estado, nome, semana, ate){
+    var n=0, total=diasNoMes(estado.ano, estado.mes);
+    for (var d=1; d<=total; d++){
+      if (d>ate) break;
+      if (indiceSemana(estado.ano, estado.mes, d) !== semana) continue;
+      if (TRABALHO.indexOf(valor(estado,nome,d)) !== -1) n++;
+    }
+    return n;
+  }
+  function trabalhadoNoMes(estado, nome){
+    var n=0, total=diasNoMes(estado.ano, estado.mes);
+    for (var d=1; d<=total; d++) if (TRABALHO.indexOf(valor(estado,nome,d)) !== -1) n++;
+    return n;
+  }
+  function gerarSugestao(estado){
+    var total = diasNoMes(estado.ano, estado.mes);
+    for (var d=1; d<=total; d++){
+      var abr=0, fec=0;
+      estado.equipe.forEach(function(nome){ var v=valor(estado,nome,d); if(v===ABR)abr++; if(v===FEC)fec++; });
+      var semana = indiceSemana(estado.ano, estado.mes, d);
+      function candidatos(tipo){
+        return estado.equipe.filter(function(nome){
+          if (valor(estado,nome,d) !== '') return false;
+          if (trabalhadoNaSemana(estado,nome,semana,total) >= estado.maxDiasSemana) return false;
+          if (tipo===ABR && d>1 && valor(estado,nome,d-1)===FEC) return false;
+          return true;
+        }).sort(function(a,b){
+          var sa=trabalhadoNaSemana(estado,a,semana,total), sb=trabalhadoNaSemana(estado,b,semana,total);
+          if (sa!==sb) return sa-sb;
+          var ma=trabalhadoNoMes(estado,a), mb=trabalhadoNoMes(estado,b);
+          if (ma!==mb) return ma-mb;
+          return estado.equipe.indexOf(a)-estado.equipe.indexOf(b);
+        });
+      }
+      var faltaAbr = Math.max(0, estado.necessarioAbertura-abr);
+      candidatos(ABR).slice(0,faltaAbr).forEach(function(nome){ definir(estado,nome,d,ABR); abr++; });
+      var faltaFec = Math.max(0, estado.necessarioFechamento-fec);
+      candidatos(FEC).slice(0,faltaFec).forEach(function(nome){ definir(estado,nome,d,FEC); fec++; });
+      estado.equipe.forEach(function(nome){ if (valor(estado,nome,d)==='') definir(estado,nome,d,FOL); });
+    }
+    return estado;
+  }
+  function conferir(estado){
+    var problemas=[], total=diasNoMes(estado.ano, estado.mes), cobertura=[], vazias=0;
+    for (var d=1; d<=total; d++){
+      var abr=0, fec=0;
+      estado.equipe.forEach(function(nome){ var v=valor(estado,nome,d); if(v==='')vazias++; if(v===ABR)abr++; if(v===FEC)fec++; });
+      cobertura.push({dia:d, abertura:abr, fechamento:fec});
+      if (abr !== estado.necessarioAbertura) problemas.push({tipo:'cobertura', dia:d, msg:'Dia '+d+': abertura '+abr+'/'+estado.necessarioAbertura});
+      if (fec !== estado.necessarioFechamento) problemas.push({tipo:'cobertura', dia:d, msg:'Dia '+d+': fechamento '+fec+'/'+estado.necessarioFechamento});
+    }
+    estado.equipe.forEach(function(nome){
+      var semanas={};
+      for (var d=1; d<=total; d++){
+        var s=indiceSemana(estado.ano, estado.mes, d);
+        if (!semanas[s]) semanas[s]={trabalhados:0, primeiro:d};
+        if (TRABALHO.indexOf(valor(estado,nome,d)) !== -1) semanas[s].trabalhados++;
+      }
+      Object.keys(semanas).forEach(function(s){
+        if (semanas[s].trabalhados > estado.maxDiasSemana)
+          problemas.push({tipo:'semana', nome:nome, msg:nome+': '+semanas[s].trabalhados+' dias trabalhados na semana do dia '+semanas[s].primeiro+' (máx. '+estado.maxDiasSemana+')'});
+      });
+      for (var d2=1; d2<total; d2++){
+        if (valor(estado,nome,d2)===FEC && valor(estado,nome,d2+1)===ABR)
+          problemas.push({tipo:'interjornada', nome:nome, dia:d2+1, msg:nome+': fecha no dia '+d2+' e abre no dia '+(d2+1)+' (menos de 11h de descanso)'});
+      }
+    });
+    if (vazias>0) problemas.push({tipo:'vazio', msg:vazias+' célula(s) ainda sem definição'});
+    var pessoas = estado.equipe.map(function(nome){
+      var folgas=[], porSemana={};
+      for (var d=1; d<=total; d++){
+        var v=valor(estado,nome,d);
+        if (v===FOL) folgas.push(d);
+        if (TRABALHO.indexOf(v) !== -1){ var s=indiceSemana(estado.ano,estado.mes,d); porSemana[s]=(porSemana[s]||0)+1; }
+      }
+      return { nome:nome, trabalhados:trabalhadoNoMes(estado,nome), folgas:folgas, trabalhadosPorSemana:porSemana };
+    });
+    return { problemas:problemas, cobertura:cobertura, pessoas:pessoas, vazias:vazias };
+  }
+  root.EscalaCore = {
+    ABR:ABR, INT:INT, INT2:INT2, INT3:INT3, FEC:FEC, FOL:FOL, VALORES:VALORES, EQUIPE_PADRAO:EQUIPE_PADRAO,
+    criarEstadoMes:criarEstadoMes, diasNoMes:diasNoMes, diaSemana:diaSemana, indiceSemana:indiceSemana,
+    valor:valor, definir:definir, gerarSugestao:gerarSugestao, conferir:conferir
+  };
+})(window);
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script>
+/* Login obrigatório. As credenciais dos usuários ficam no Supabase Auth, nunca no código. */
+window.authReady = new Promise((resolve) => {
+  window.addEventListener('DOMContentLoaded', async () => {
+    const panel = document.getElementById('auth-screen');
+    const form = document.getElementById('auth-form');
+    const msg = document.getElementById('auth-message');
+    const submit = document.getElementById('auth-submit');
+    const logout = document.getElementById('btn-sair');
+    const cfg = window.ESCALAFLOW_CONFIG || {};
+    if (!window.supabase || !cfg.url || !cfg.anonKey || cfg.url.includes('COLE_')) {
+      panel.classList.remove('hidden');
+      msg.textContent = 'Configure a URL e a chave pública do Supabase no arquivo config.js para ativar o acesso.';
+      submit.disabled = true;
+      resolve({configured:false});
+      return;
+    }
+    const client = window.supabase.createClient(cfg.url, cfg.anonKey, {
+      auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
+    });
+    async function entrar(email, senha) {
+      const {data,error}=await client.auth.signInWithPassword({email,password:senha});
+      if(error) throw error;
+      return data;
+    }
+    async function mostrarSessao(session) {
+      if(session) {
+        panel.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+        if(logout) logout.classList.remove('hidden');
+        resolve({configured:true, client, session});
+      } else {
+        panel.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        if(logout) logout.classList.add('hidden');
+      }
+    }
+    const {data:{session}}=await client.auth.getSession();
+    if(session) {
+      panel.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      if(logout) logout.classList.remove('hidden');
+      resolve({configured:true,client,session});
+    } else {
+      panel.classList.remove('hidden');
+      form.addEventListener('submit', async (ev)=>{
+        ev.preventDefault(); submit.disabled=true; msg.textContent='Verificando acesso...';
+        try {
+          const data=await entrar(document.getElementById('auth-email').value.trim(),document.getElementById('auth-password').value);
+          panel.classList.add('hidden'); document.body.classList.remove('overflow-hidden');
+          if(logout) logout.classList.remove('hidden');
+          resolve({configured:true,client,session:data.session});
+        } catch(err) {
+          msg.textContent='Não foi possível entrar. Confira usuário e senha autorizados.';
+        } finally { submit.disabled=false; }
+      });
+    }
+    client.auth.onAuthStateChange((event, sessionNow)=>{
+      if(event==='SIGNED_OUT') location.reload();
+    });
+    if(logout) logout.addEventListener('click', async()=>{await client.auth.signOut();});
+  });
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
+<script>
+/* Banco SQLite local. O arquivo .sqlite fica no navegador (IndexedDB) e pode ser exportado. */
+window.dbReady = (async function(){
+  const auth = await window.authReady;
+  if (!auth || !auth.configured) throw new Error('Configure o Supabase e entre com um usuário autorizado.');
+  if (!window.initSqlJs) throw new Error('Biblioteca SQLite indisponível. Conecte-se à internet na primeira abertura.');
+  const SQL = await initSqlJs({ locateFile: f => 'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/' + f });
+  const idb = await new Promise((resolve,reject)=>{
+    const req=indexedDB.open('gestor-escalas-sqlite',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('db');
+    req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+  });
+  const bytes = await new Promise(resolve=>{
+    const tx=idb.transaction('db','readonly'), req=tx.objectStore('db').get('principal');
+    req.onsuccess=()=>resolve(req.result || null); req.onerror=()=>resolve(null);
+  });
+  let db = bytes ? new SQL.Database(new Uint8Array(bytes)) : new SQL.Database();
+  db.run('CREATE TABLE IF NOT EXISTS kv (chave TEXT PRIMARY KEY, valor TEXT NOT NULL)');
+  // Carrega o estado compartilhado da nuvem. Se ainda não existir, publica a base local inicial.
+  const cloud = auth.client;
+  const remote = await cloud.from('app_state').select('payload').eq('id','principal').maybeSingle();
+  // A indisponibilidade/permissão do Supabase não deve impedir o uso local,
+  // nem bloquear exportação/importação JSON e impressão.
+  if (remote.error) {
+    console.error('Banco online indisponível; o EscalaFlow continuará em modo local:', remote.error.message);
+    remote.data = null;
+  }
+  if (remote.data && remote.data.payload && typeof remote.data.payload === 'object') {
+    db.run('DELETE FROM kv');
+    const stmt=db.prepare('INSERT INTO kv(chave,valor) VALUES(?,?)');
+    Object.entries(remote.data.payload).forEach(([k,v])=>stmt.run([k,String(v)]));
+    stmt.free();
+  }
+  let persistTimer, cloudTimer;
+  let lastCloudSnapshot = remote.data && remote.data.payload ? JSON.stringify(remote.data.payload) : null;
+  async function syncCloud(){
+    const payload={};
+    const rows=db.exec('SELECT chave,valor FROM kv');
+    if(rows.length) rows[0].values.forEach(([k,v])=>payload[k]=v);
+    const snapshot=JSON.stringify(payload);
+    lastCloudSnapshot=snapshot;
+    const {error}=await cloud.from('app_state').upsert({id:'principal',payload,updated_at:new Date().toISOString()},{onConflict:'id'});
+    if(error) {
+      console.error('Sincronização online falhou. Os dados permanecem salvos localmente:',error.message);
+      return false;
+    }
+    return true;
+  }
+  function scheduleCloudSync(){
+    clearTimeout(cloudTimer);
+    cloudTimer=setTimeout(syncCloud,700);
+  }
+  // Recebe mudanças feitas por outro navegador/dispositivo autenticado.
+  cloud.channel('escala-state-sync')
+    .on('postgres_changes',{event:'*',schema:'public',table:'app_state',filter:'id=eq.principal'},(event)=>{
+      const incoming=event.new && event.new.payload;
+      if(!incoming || JSON.stringify(incoming)===lastCloudSnapshot) return;
+      db.run('DELETE FROM kv');
+      const stmt=db.prepare('INSERT INTO kv(chave,valor) VALUES(?,?)');
+      Object.entries(incoming).forEach(([k,v])=>stmt.run([k,String(v)]));
+      stmt.free();
+      lastCloudSnapshot=JSON.stringify(incoming);
+      const tx=idb.transaction('db','readwrite');
+      tx.objectStore('db').put(db.export(),'principal');
+      location.reload();
+    }).subscribe();
+  function persist(){
+    clearTimeout(persistTimer);
+    persistTimer=setTimeout(()=>{
+      const data=db.export();
+      const tx=idb.transaction('db','readwrite');
+      tx.objectStore('db').put(data,'principal');
+      scheduleCloudSync();
+    },120);
+  }
+  const storageBase={
+    getItem(k){const r=db.exec('SELECT valor FROM kv WHERE chave=?',[String(k)]);return r.length?r[0].values[0][0]:null;},
+    setItem(k,v){db.run('INSERT INTO kv(chave,valor) VALUES(?,?) ON CONFLICT(chave) DO UPDATE SET valor=excluded.valor',[String(k),String(v)]);persist();},
+    removeItem(k){db.run('DELETE FROM kv WHERE chave=?',[String(k)]);persist();},
+    key(i){const r=db.exec('SELECT chave FROM kv ORDER BY chave LIMIT 1 OFFSET '+Math.max(0,Number(i)||0));return r.length?r[0].values[0][0]:null;},
+    get length(){const r=db.exec('SELECT COUNT(*) FROM kv');return r[0].values[0][0];}
+  };
+  const storage=new Proxy(storageBase,{
+    ownKeys(){const r=db.exec('SELECT chave FROM kv ORDER BY chave');return r.length?r[0].values.map(v=>v[0]):[];},
+    getOwnPropertyDescriptor(){return {enumerable:true,configurable:true};}
+  });
+  try { Object.defineProperty(window,'localStorage',{configurable:true,value:storage}); } catch(e) { window.localStorage=storage; }
+  window.__escalaSQL={get db(){return db;},replace(bytes){db=new SQL.Database(new Uint8Array(bytes));db.run('CREATE TABLE IF NOT EXISTS kv (chave TEXT PRIMARY KEY, valor TEXT NOT NULL)');persist();}};
+  if(!remote.data) scheduleCloudSync();
+  return true;
+})();
+</script>
+<script>
+/* ================= Aplicação: filiais, UI, impressão, excel, backup ================= */
+(async function () {
+  'use strict';
+  await window.dbReady;
+  var C = window.EscalaCore;
+  var PREFIXO = 'escala5x2:';
+  var LS_FILIAIS = PREFIXO + 'filiais';
+  var LS_ATUAL = PREFIXO + 'filialAtual';
+  var NOMES_MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var LETRAS = ['D','S','T','Q','Q','S','S'];
+
+  function chaveConfig(f){ return PREFIXO + 'f:' + f + ':config'; }
+  function chaveMes(f, ano, mes){ return PREFIXO + 'f:' + f + ':mes:' + ano + '-' + String(mes+1).padStart(2,'0'); }
+
+  function listarFiliais(){
+    try { return JSON.parse(localStorage.getItem(LS_FILIAIS) || '[]'); } catch(e){ return []; }
+  }
+  function salvarListaFiliais(lista){ localStorage.setItem(LS_FILIAIS, JSON.stringify(lista)); }
+  function filialAtual(){ return localStorage.getItem(LS_ATUAL) || ''; }
+  function definirFilialAtual(nome){ localStorage.setItem(LS_ATUAL, nome); }
+
+  function configPadrao(nomeFilial){
+    return {
+      filial: nomeFilial, equipe: C.EQUIPE_PADRAO.slice(),
+      horarios: { ABR:'09:00–17:00', INT:'11:00–19:00', INT2:'12:00–20:00', INT3:'10:00–18:00', FEC:'14:00–22:00' },
+      necessarioAbertura: 2, necessarioFechamento: 2, maxDiasSemana: 5
+    };
+  }
+  function carregarConfig(f){
+    var padrao = configPadrao(f);
+    try {
+      var salvo = JSON.parse(localStorage.getItem(chaveConfig(f)) || 'null') || {};
+      var c = Object.assign({}, padrao, salvo);
+      c.horarios = Object.assign({}, padrao.horarios, salvo.horarios || {});
+      c.filial = f;
+      return c;
+    } catch(e){ return padrao; }
+  }
+  function salvarConfig(f, cfg){ localStorage.setItem(chaveConfig(f), JSON.stringify(cfg)); }
+  function listarMesesSalvos(f){
+    var out = [];
+    Object.keys(localStorage).forEach(function(k){
+      var pref = PREFIXO + 'f:' + f + ':mes:';
+      if (k.indexOf(pref) === 0) out.push(k.slice(pref.length));
+    });
+    return out;
+  }
+
+  function criarFilial(nome){
+    var lista = listarFiliais();
+    if (lista.indexOf(nome) !== -1) { toast('Já existe uma filial com esse nome.'); return false; }
+    lista.push(nome);
+    salvarListaFiliais(lista);
+    salvarConfig(nome, configPadrao(nome));
+    definirFilialAtual(nome);
+    return true;
+  }
+  function garantirFilialInicial(){
+    var lista = listarFiliais();
+    if (!lista.length) { criarFilial('Filial 1'); }
+    if (!filialAtual() || listarFiliais().indexOf(filialAtual()) === -1) definirFilialAtual(listarFiliais()[0]);
+  }
+
+  garantirFilialInicial();
+  var config = carregarConfig(filialAtual());
+  var agora = new Date();
+  var estado = carregarMes(agora.getFullYear(), agora.getMonth());
+
+  function carregarMes(ano, mes){
+    var f = filialAtual();
+    var e = C.criarEstadoMes(ano, mes, config.equipe);
+    e.horarios = Object.assign({}, config.horarios);
+    e.necessarioAbertura = config.necessarioAbertura;
+    e.necessarioFechamento = config.necessarioFechamento;
+    e.maxDiasSemana = config.maxDiasSemana;
+    try {
+      var salvo = JSON.parse(localStorage.getItem(chaveMes(f, ano, mes)) || 'null');
+      if (salvo && salvo.celulas) e.celulas = salvo.celulas;
+    } catch(err) {}
+    return e;
+  }
+  function salvarMes(){ localStorage.setItem(chaveMes(filialAtual(), estado.ano, estado.mes), JSON.stringify({ celulas: estado.celulas })); }
+
+  /* -------- utilidades de UI -------- */
+  function el(tag, props, filhos){
+    var n = document.createElement(tag);
+    if (props) Object.keys(props).forEach(function(k){
+      if (k==='class') n.className = props[k];
+      else if (k==='text') n.textContent = props[k];
+      else n.setAttribute(k, props[k]);
+    });
+    (filhos||[]).forEach(function(f){ if (f) n.appendChild(f); });
+    return n;
+  }
+  function toast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('ativo');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove('ativo'); }, 2400);
+  }
+  function baixarArquivo(nome, conteudo, tipo){
+    var blob = new Blob([conteudo], { type: tipo || 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  function atualizarTudo(){
+    preencherSelFilial();
+    document.getElementById('rotulo-filial').textContent = filialAtual();
+    renderTitulo(); renderGrade(); renderFolgas(); renderConferencia(); preencherConfigUI();
+  }
+
+  /* -------- filiais (seletor + crud) -------- */
+  function preencherSelFilial(){
+    var sel = document.getElementById('sel-filial');
+    var lista = listarFiliais();
+    sel.innerHTML = '';
+    lista.forEach(function(f){ var op = el('option', { value: f, text: f }); if (f === filialAtual()) op.selected = true; sel.appendChild(op); });
+  }
+  document.getElementById('sel-filial').addEventListener('change', function(ev){
+    salvarMes();
+    definirFilialAtual(ev.target.value);
+    config = carregarConfig(filialAtual());
+    estado = carregarMes(agora.getFullYear(), agora.getMonth());
+    atualizarTudo();
+  });
+  document.getElementById('btn-filial-nova').addEventListener('click', function(){
+    var nome = (prompt('Nome da nova filial:') || '').trim();
+    if (!nome) return;
+    salvarMes();
+    if (criarFilial(nome)){
+      config = carregarConfig(nome);
+      estado = carregarMes(agora.getFullYear(), agora.getMonth());
+      atualizarTudo();
+      toast('Filial "'+nome+'" criada.');
+    }
+  });
+  document.getElementById('btn-filial-renomear').addEventListener('click', function(){
+    var atual = filialAtual();
+    var novo = (prompt('Novo nome para "'+atual+'":', atual) || '').trim();
+    if (!novo || novo === atual) return;
+    var lista = listarFiliais();
+    if (lista.indexOf(novo) !== -1) { toast('Já existe uma filial com esse nome.'); return; }
+    salvarMes();
+    // move config
+    var cfg = carregarConfig(atual); cfg.filial = novo;
+    salvarConfig(novo, cfg);
+    localStorage.removeItem(chaveConfig(atual));
+    // move meses
+    listarMesesSalvos(atual).forEach(function(chaveAnoMes){
+      var dados = localStorage.getItem(PREFIXO+'f:'+atual+':mes:'+chaveAnoMes);
+      localStorage.setItem(PREFIXO+'f:'+novo+':mes:'+chaveAnoMes, dados);
+      localStorage.removeItem(PREFIXO+'f:'+atual+':mes:'+chaveAnoMes);
+    });
+    lista = lista.map(function(f){ return f === atual ? novo : f; });
+    salvarListaFiliais(lista);
+    definirFilialAtual(novo);
+    config = carregarConfig(novo);
+    estado = carregarMes(estado.ano, estado.mes);
+    atualizarTudo();
+    toast('Filial renomeada para "'+novo+'".');
+  });
+  document.getElementById('btn-filial-excluir').addEventListener('click', function(){
+    var lista = listarFiliais();
+    if (lista.length <= 1) { toast('É preciso manter ao menos uma filial.'); return; }
+    var atual = filialAtual();
+    if (!confirm('Excluir a filial "'+atual+'" e todos os seus dados? Essa ação não pode ser desfeita.')) return;
+    listarMesesSalvos(atual).forEach(function(chaveAnoMes){ localStorage.removeItem(PREFIXO+'f:'+atual+':mes:'+chaveAnoMes); });
+    localStorage.removeItem(chaveConfig(atual));
+    lista = lista.filter(function(f){ return f !== atual; });
+    salvarListaFiliais(lista);
+    definirFilialAtual(lista[0]);
+    config = carregarConfig(lista[0]);
+    estado = carregarMes(estado.ano, estado.mes);
+    atualizarTudo();
+    toast('Filial excluída.');
+  });
+
+  /* -------- título / navegação -------- */
+  function renderTitulo(){
+    document.getElementById('seletor-mes').value = estado.ano+'-'+String(estado.mes+1).padStart(2,'0');
+    document.getElementById('titulo-mes').textContent =
+      NOMES_MESES[estado.mes].replace(/^./, function(c){ return c.toUpperCase(); }) + ' de ' + estado.ano;
+  }
+  function irParaMes(delta){
+    salvarMes();
+    var d = new Date(estado.ano, estado.mes+delta, 1);
+    estado = carregarMes(d.getFullYear(), d.getMonth());
+    atualizarTudo();
+  }
+
+  /* -------- grade -------- */
+  function renderGrade(){
+    var tabela = document.getElementById('grade');
+    tabela.innerHTML = '';
+    var total = C.diasNoMes(estado.ano, estado.mes);
+    var cabeca = el('tr');
+    cabeca.appendChild(el('th', { class:'nome', text:'Pessoa' }));
+    for (var d=1; d<=total; d++){
+      var ds = C.diaSemana(estado.ano, estado.mes, d);
+      var classes = [];
+      if (ds===0 || ds===6) classes.push('fds');
+      if (ds===1) classes.push('inicio-semana');
+      cabeca.appendChild(el('th', { class: classes.join(' '), title: d+'/'+(estado.mes+1) }, [
+        document.createTextNode(String(d)),
+        el('span', { class:'sub', text: LETRAS[ds] })
+      ]));
+    }
+    cabeca.appendChild(el('th', { text:'' }));
+    tabela.appendChild(el('thead', null, [cabeca]));
+
+    var corpo = el('tbody');
+    estado.equipe.forEach(function(nome){
+      var linha = el('tr');
+      var btnEditar = el('button', { class:'remover nao-imprimir', title:'Renomear '+nome, text:'✎' });
+      btnEditar.style.color = '#0f766e';
+      btnEditar.addEventListener('click', function(){ renomearPessoa(nome); });
+      var btnX = el('button', { class:'remover nao-imprimir', title:'Remover '+nome, text:'×' });
+      btnX.addEventListener('click', function(){ remover(nome); });
+      linha.appendChild(el('td', { class:'nome' }, [ el('span', { text: nome }), btnEditar, btnX ]));
+      for (var dia=1; dia<=total; dia++) linha.appendChild(celulaSelect(nome, dia));
+      corpo.appendChild(linha);
+    });
+    tabela.appendChild(corpo);
+
+    var r = C.conferir(estado);
+    var rodape = el('tfoot');
+    var lAbr = el('tr'), lFec = el('tr');
+    lAbr.appendChild(el('td', { class:'nome', text:'Abertura' }));
+    lFec.appendChild(el('td', { class:'nome', text:'Fechamento' }));
+    r.cobertura.forEach(function(c){
+      var okA = c.abertura === estado.necessarioAbertura, okF = c.fechamento === estado.necessarioFechamento;
+      lAbr.appendChild(el('td', { class: okA?'ok':'ruim', text: c.abertura+'/'+estado.necessarioAbertura }));
+      lFec.appendChild(el('td', { class: okF?'ok':'ruim', text: c.fechamento+'/'+estado.necessarioFechamento }));
+    });
+    lAbr.appendChild(el('td')); lFec.appendChild(el('td'));
+    rodape.appendChild(lAbr); rodape.appendChild(lFec);
+    tabela.appendChild(rodape);
+  }
+  function celulaSelect(nome, dia){
+    var ds = C.diaSemana(estado.ano, estado.mes, dia);
+    var classes = [];
+    if (ds===0 || ds===6) classes.push('fds');
+    if (ds===1) classes.push('inicio-semana');
+    var v = C.valor(estado, nome, dia);
+    if (v) classes.push(v.toLowerCase());
+    var td = el('td', { class: classes.join(' ') });
+    var sel = el('select', { 'aria-label': nome+' dia '+dia, class: v ? v.toLowerCase() : '' });
+    [['', '—'], ['ABR','ABR'], ['INT','INT'], ['INT2','INT 2'], ['INT3','INT 3'], ['FEC','FEC'], ['FOL','FOL']].forEach(function(o){
+      var op = el('option', { value:o[0], text:o[1] });
+      if (o[0] === v) op.selected = true;
+      sel.appendChild(op);
+    });
+    sel.addEventListener('change', function(){
+      C.definir(estado, nome, dia, sel.value);
+      salvarMes();
+      sel.className = sel.value ? sel.value.toLowerCase() : '';
+      renderGrade(); renderFolgas(); renderConferencia();
+    });
+    td.appendChild(sel);
+    return td;
+  }
+  function renomearPessoa(nome){
+    var novo=(prompt('Novo nome para '+nome+':',nome)||'').trim();
+    if(!novo || novo===nome)return;
+    if(config.equipe.indexOf(novo)!==-1){toast('Já existe uma pessoa com esse nome.');return;}
+    config.equipe=config.equipe.map(function(n){return n===nome?novo:n;});
+    Object.keys(localStorage).forEach(function(k){
+      var pref=PREFIXO+'f:'+filialAtual()+':mes:';
+      if(k.indexOf(pref)!==0)return;
+      try{
+        var dados=JSON.parse(localStorage.getItem(k)||'{}');
+        if(dados.celulas && dados.celulas[nome]){
+          dados.celulas[novo]=dados.celulas[nome];delete dados.celulas[nome];
+          localStorage.setItem(k,JSON.stringify(dados));
+        }
+      }catch(e){}
+    });
+    estado.equipe=config.equipe.slice();
+    if(estado.celulas[nome]){estado.celulas[novo]=estado.celulas[nome];delete estado.celulas[nome];}
+    salvarConfig(filialAtual(),config);salvarMes();atualizarTudo();toast('Pessoa renomeada.');
+  }
+  function remover(nome){
+    if (!confirm('Remover '+nome+' da equipe? As marcações dela neste mês também serão apagadas.')) return;
+    config.equipe = config.equipe.filter(function(n){ return n !== nome; });
+    estado.equipe = config.equipe.slice();
+    delete estado.celulas[nome];
+    salvarConfig(filialAtual(), config);
+    salvarMes();
+    atualizarTudo();
+  }
+  document.getElementById('btn-adicionar').addEventListener('click', adicionar);
+  document.getElementById('novo-nome').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') adicionar(); });
+  function adicionar(){
+    var campo = document.getElementById('novo-nome');
+    var nome = campo.value.trim();
+    if (!nome) return;
+    if (config.equipe.indexOf(nome) !== -1) { toast('Essa pessoa já está na equipe.'); return; }
+    config.equipe.push(nome);
+    estado.equipe = config.equipe.slice();
+    salvarConfig(filialAtual(), config);
+    campo.value = '';
+    atualizarTudo();
+  }
+
+  /* -------- folgas -------- */
+  function renderFolgas(){
+    var r = C.conferir(estado);
+    var tabela = document.getElementById('tabela-folgas');
+    tabela.innerHTML = '';
+    tabela.appendChild(el('thead', null, [el('tr', null, [
+      el('th', { text:'Pessoa' }), el('th', { text:'Folgas no mês' }), el('th', { text:'Qtd.' }), el('th', { text:'Dias trabalhados / semana' })
+    ])]));
+    var corpo = el('tbody');
+    r.pessoas.forEach(function(p){
+      var chips = el('div', { class:'flex flex-wrap gap-1' });
+      if (!p.folgas.length) chips.appendChild(el('span', { class:'text-slate-400 italic text-xs', text:'nenhuma marcada' }));
+      p.folgas.forEach(function(d){
+        var ds = C.diaSemana(estado.ano, estado.mes, d);
+        chips.appendChild(el('span', { class:'dia-folga', text: String(d).padStart(2,'0')+' '+['dom','seg','ter','qua','qui','sex','sáb'][ds] }));
+      });
+      var semanas = Object.keys(p.trabalhadosPorSemana).map(function(s){ return p.trabalhadosPorSemana[s]; });
+      corpo.appendChild(el('tr', null, [
+        el('td', { text:p.nome }), el('td', null, [chips]), el('td', { text:String(p.folgas.length) }),
+        el('td', { text: semanas.length ? semanas.join(' · ') : '—' })
+      ]));
+    });
+    tabela.appendChild(corpo);
+  }
+
+  /* -------- conferência -------- */
+  function renderConferencia(){
+    var r = C.conferir(estado);
+    var total = C.diasNoMes(estado.ano, estado.mes);
+    var preenchidas = total*estado.equipe.length - r.vazias;
+    var resumo = document.getElementById('resumo');
+    resumo.innerHTML = '';
+    [
+      [String(r.problemas.length), r.problemas.length ? 'pendências encontradas' : 'nenhuma pendência'],
+      [preenchidas+' / '+(total*estado.equipe.length), 'células preenchidas'],
+      [String(r.pessoas.reduce(function(s,p){ return s+p.trabalhados; },0)), 'turnos de trabalho no mês']
+    ].forEach(function(k){
+      resumo.appendChild(el('div', { class:'kpi bg-white border border-slate-200 rounded-xl p-4 shadow-sm' }, [
+        el('b', { text:k[0] }), el('span', { class:'text-slate-500 text-xs', text:k[1] })
+      ]));
+    });
+    var lista = document.getElementById('lista-problemas');
+    lista.innerHTML = '';
+    if (!r.problemas.length) lista.appendChild(el('div', { class:'alerta ok rounded-lg px-3 py-2 text-sm', text:'Escala completa e dentro das regras 5x2.' }));
+    else {
+      lista.appendChild(el('div', { class:'text-slate-500 italic text-sm mb-2', text:'Pendências:' }));
+      r.problemas.forEach(function(p){ lista.appendChild(el('div', { class:'alerta erro rounded-lg px-3 py-2 text-sm mb-1.5', text:p.msg })); });
+    }
+    lista.appendChild(el('p', { class:'text-slate-400 italic text-xs mt-3', text:'Regras: '+estado.necessarioAbertura+' na abertura e '+estado.necessarioFechamento+' no fechamento por dia; máx. '+estado.maxDiasSemana+' dias/semana (seg–dom); mín. 11h entre fechar e abrir.' }));
+  }
+
+  /* -------- ações principais -------- */
+  function gerar(){
+    var vazios = 0, total = C.diasNoMes(estado.ano, estado.mes);
+    for (var d=1; d<=total; d++) estado.equipe.forEach(function(n){ if (!C.valor(estado,n,d)) vazios++; });
+    if (!vazios) { toast('Não há células vazias para preencher.'); return; }
+    C.gerarSugestao(estado); salvarMes(); atualizarTudo();
+    toast('Sugestão preenchida nas células vazias. Confira antes de usar.');
+  }
+  function limpar(){
+    if (!confirm('Apagar todas as marcações de '+NOMES_MESES[estado.mes]+' de '+estado.ano+'?')) return;
+    estado.celulas = {}; salvarMes(); atualizarTudo();
+  }
+
+  /* -------- config -------- */
+  function lerNumero(id, min, max){
+    var v = parseInt(document.getElementById(id).value, 10);
+    return isNaN(v) ? null : Math.min(max, Math.max(min, v));
+  }
+  function preencherConfigUI(){
+    document.getElementById('hor-abr').value = config.horarios.ABR;
+    document.getElementById('hor-int').value = config.horarios.INT;
+    document.getElementById('hor-int2').value = config.horarios.INT2;
+    document.getElementById('hor-int3').value = config.horarios.INT3;
+    document.getElementById('hor-fec').value = config.horarios.FEC;
+    document.getElementById('nec-abr').value = config.necessarioAbertura;
+    document.getElementById('nec-fec').value = config.necessarioFechamento;
+    document.getElementById('max-sem').value = config.maxDiasSemana;
+  }
+  function ligarConfiguracoes(){
+    function aplicar(){
+      config.horarios.ABR = document.getElementById('hor-abr').value.trim() || config.horarios.ABR;
+      config.horarios.INT = document.getElementById('hor-int').value.trim() || config.horarios.INT;
+      config.horarios.INT2 = document.getElementById('hor-int2').value.trim() || config.horarios.INT2;
+      config.horarios.INT3 = document.getElementById('hor-int3').value.trim() || config.horarios.INT3;
+      config.horarios.FEC = document.getElementById('hor-fec').value.trim() || config.horarios.FEC;
+      config.necessarioAbertura = lerNumero('nec-abr', 0, 10) ?? config.necessarioAbertura;
+      config.necessarioFechamento = lerNumero('nec-fec', 0, 10) ?? config.necessarioFechamento;
+      config.maxDiasSemana = lerNumero('max-sem', 1, 7) ?? config.maxDiasSemana;
+      salvarConfig(filialAtual(), config);
+      estado.horarios = Object.assign({}, config.horarios);
+      estado.necessarioAbertura = config.necessarioAbertura;
+      estado.necessarioFechamento = config.necessarioFechamento;
+      estado.maxDiasSemana = config.maxDiasSemana;
+      preencherConfigUI(); atualizarTudo();
+    }
+    ['hor-abr','hor-int','hor-int2','hor-int3','hor-fec','nec-abr','nec-fec','max-sem'].forEach(function(id){
+      document.getElementById(id).addEventListener('change', aplicar);
+    });
+  }
+
+  /* -------- exportar / importar (uma filial, no formato combinado) -------- */
+  function exportarFilial(){
+    salvarMes();
+    var dados = { versao: 1, config: config, meses: {} };
+    Object.keys(localStorage).forEach(function(k){
+      var pref = PREFIXO + 'f:' + filialAtual() + ':mes:';
+      if (k.indexOf(pref) === 0) dados.meses[k.slice(pref.length)] = JSON.parse(localStorage.getItem(k));
+    });
+    baixarArquivo('escala-' + filialAtual().replace(/[^a-z0-9]+/gi,'_') + '.json', JSON.stringify(dados, null, 2));
+    toast('JSON da filial exportado.');
+  }
+  function importarFilial(arquivo){
+    var leitor = new FileReader();
+    leitor.onload = function(){
+      try {
+        var dados = JSON.parse(leitor.result);
+        if (!dados || typeof dados !== 'object' || !dados.config || typeof dados.config !== 'object' || !dados.meses || typeof dados.meses !== 'object' || Array.isArray(dados.meses)) throw new Error('formato');
+        var nomeFilial = (typeof dados.config.filial === 'string' ? dados.config.filial : '').trim() || filialAtual();
+        if (listarFiliais().indexOf(nomeFilial) === -1) { var l = listarFiliais(); l.push(nomeFilial); salvarListaFiliais(l); }
+        var base = configPadrao(nomeFilial);
+        var cfg = Object.assign({}, base, dados.config);
+        cfg.horarios = Object.assign({}, base.horarios, dados.config.horarios || {});
+        cfg.filial = nomeFilial;
+        salvarConfig(nomeFilial, cfg);
+        Object.keys(dados.meses).forEach(function(chaveAnoMes){
+          var blocoMes = dados.meses[chaveAnoMes] || {};
+          // Aceita o JSON solicitado: meses[AAAA-MM].celulas, além do backup do próprio app.
+          var celulas = blocoMes.celulas || (blocoMes.mes && blocoMes.mes.celulas) || {};
+          if (!/^\d{4}-\d{2}$/.test(chaveAnoMes) || !celulas || typeof celulas !== 'object' || Array.isArray(celulas)) return;
+          localStorage.setItem(PREFIXO+'f:'+nomeFilial+':mes:'+chaveAnoMes, JSON.stringify({celulas:celulas}));
+        });
+        definirFilialAtual(nomeFilial);
+        config = carregarConfig(nomeFilial);
+        estado = carregarMes(estado.ano, estado.mes);
+        atualizarTudo();
+        toast('Dados importados para a filial "'+nomeFilial+'".');
+      } catch(e) { toast('Arquivo inválido.'); }
+    };
+    leitor.readAsText(arquivo);
+  }
+
+  /* -------- backup completo (todas as filiais) -------- */
+  function exportarBackup(){
+    salvarMes();
+    var out = { versaoApp: 1, filiais: {} };
+    listarFiliais().forEach(function(f){
+      var cfg = carregarConfig(f);
+      var meses = {};
+      Object.keys(localStorage).forEach(function(k){
+        var pref = PREFIXO + 'f:' + f + ':mes:';
+        if (k.indexOf(pref) === 0) meses[k.slice(pref.length)] = JSON.parse(localStorage.getItem(k));
+      });
+      out.filiais[f] = { config: cfg, meses: meses };
+    });
+    baixarArquivo('backup-escalas-completo.json', JSON.stringify(out, null, 2));
+    toast('Backup completo exportado.');
+  }
+  function importarBackup(arquivo){
+    var leitor = new FileReader();
+    leitor.onload = function(){
+      try {
+        var dados = JSON.parse(leitor.result);
+        if (!dados || !dados.filiais) throw new Error('formato');
+        var lista = listarFiliais();
+        Object.keys(dados.filiais).forEach(function(f){
+          var bloco = dados.filiais[f];
+          var base = configPadrao(f);
+          var cfg = Object.assign({}, base, bloco.config || {});
+          cfg.horarios = Object.assign({}, base.horarios, (bloco.config||{}).horarios || {});
+          cfg.filial = f;
+          salvarConfig(f, cfg);
+          Object.keys(bloco.meses || {}).forEach(function(chaveAnoMes){
+            localStorage.setItem(PREFIXO+'f:'+f+':mes:'+chaveAnoMes, JSON.stringify(bloco.meses[chaveAnoMes]));
+          });
+          if (lista.indexOf(f) === -1) lista.push(f);
+        });
+        salvarListaFiliais(lista);
+        definirFilialAtual(lista[0]);
+        config = carregarConfig(lista[0]);
+        estado = carregarMes(estado.ano, estado.mes);
+        atualizarTudo();
+        toast('Backup completo importado.');
+      } catch(e) { toast('Arquivo de backup inválido.'); }
+    };
+    leitor.readAsText(arquivo);
+  }
+
+  /* -------- impressão / PDF -------- */
+  document.getElementById('btn-imprimir').addEventListener('click', function(){
+    document.getElementById('mes-impressao').value = estado.ano+'-'+String(estado.mes+1).padStart(2,'0');
+    document.getElementById('modal-imprimir').classList.remove('hidden');
+  });
+  document.getElementById('btn-imprimir-cancelar').addEventListener('click', function(){
+    document.getElementById('modal-imprimir').classList.add('hidden');
+  });
+  document.getElementById('btn-imprimir-ok').addEventListener('click', function(){
+    var ref=document.getElementById('mes-impressao').value;
+    if(ref){var partes=ref.split('-'); salvarMes(); estado=carregarMes(Number(partes[0]),Number(partes[1])-1); atualizarTudo();}
+    document.body.dataset.pgPessoas = document.getElementById('chk-pessoas').checked ? '1':'0';
+    document.body.dataset.pgDias = document.getElementById('chk-dias').checked ? '1':'0';
+    document.body.dataset.pgCobertura = document.getElementById('chk-cobertura').checked ? '1':'0';
+    document.body.dataset.pgLegenda = document.getElementById('chk-legenda').checked ? '1':'0';
+    document.body.dataset.pgFolgas = document.getElementById('chk-folgas').checked ? '1':'0';
+    document.body.dataset.pgConf = document.getElementById('chk-conf').checked ? '1':'0';
+    document.getElementById('modal-imprimir').classList.add('hidden');
+    setTimeout(function(){ window.print(); }, 50);
+  });
+
+  /* -------- excel (xlsx), carregado só quando usado -------- */
+  function garantirSheetJS(cb){
+    if (window.XLSX) { cb(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = cb;
+    s.onerror = function(){ toast('Não foi possível carregar o gerador de Excel (sem internet?).'); };
+    document.head.appendChild(s);
+  }
+  document.getElementById('btn-excel').addEventListener('click', function(){
+    garantirSheetJS(function(){
+      var total = C.diasNoMes(estado.ano, estado.mes);
+      var linhas = [];
+      var cab = ['Pessoa'];
+      for (var d=1; d<=total; d++) cab.push(String(d));
+      linhas.push(cab);
+      estado.equipe.forEach(function(nome){
+        var linha = [nome];
+        for (var d=1; d<=total; d++) linha.push(C.valor(estado, nome, d) || '');
+        linhas.push(linha);
+      });
+      var r = C.conferir(estado);
+      var lAbr = ['Abertura'], lFec = ['Fechamento'];
+      r.cobertura.forEach(function(c){ lAbr.push(c.abertura); lFec.push(c.fechamento); });
+      linhas.push(lAbr); linhas.push(lFec);
+      var ws = XLSX.utils.aoa_to_sheet(linhas);
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Escala');
+      XLSX.writeFile(wb, 'escala-' + filialAtual().replace(/[^a-z0-9]+/gi,'_') + '-' + (estado.mes+1) + '-' + estado.ano + '.xlsx');
+      toast('Planilha Excel gerada.');
+    });
+  });
+
+  /* -------- menu "Dados" -------- */
+  document.getElementById('btn-dados').addEventListener('click', function(){ document.getElementById('menu-dados').classList.toggle('hidden'); });
+  document.addEventListener('click', function(ev){
+    var menu = document.getElementById('menu-dados'), btn = document.getElementById('btn-dados');
+    if (!menu.contains(ev.target) && ev.target !== btn) menu.classList.add('hidden');
+  });
+  document.getElementById('btn-exportar').addEventListener('click', function(){ exportarFilial(); document.getElementById('menu-dados').classList.add('hidden'); });
+  document.getElementById('btn-importar').addEventListener('click', function(){ document.getElementById('arq-importar').click(); });
+  document.getElementById('arq-importar').addEventListener('change', function(ev){ if (ev.target.files[0]) importarFilial(ev.target.files[0]); ev.target.value=''; document.getElementById('menu-dados').classList.add('hidden'); });
+  document.getElementById('btn-backup-exportar').addEventListener('click', function(){ exportarBackup(); document.getElementById('menu-dados').classList.add('hidden'); });
+  document.getElementById('btn-backup-importar').addEventListener('click', function(){ document.getElementById('arq-backup').click(); });
+  document.getElementById('arq-backup').addEventListener('change', function(ev){ if (ev.target.files[0]) importarBackup(ev.target.files[0]); ev.target.value=''; document.getElementById('menu-dados').classList.add('hidden'); });
+
+  /* -------- banco SQLite completo e navegação mensal -------- */
+  document.getElementById('seletor-mes').addEventListener('change',function(){
+    if(!this.value)return; salvarMes(); var p=this.value.split('-');
+    estado=carregarMes(Number(p[0]),Number(p[1])-1); atualizarTudo();
+  });
+  document.getElementById('btn-sql-exportar').addEventListener('click',function(){
+    salvarMes(); var bytes=window.__escalaSQL.db.export();
+    baixarArquivo('gestor-escalas-backup.sqlite',bytes,'application/x-sqlite3');
+    document.getElementById('menu-dados').classList.add('hidden');
+  });
+  document.getElementById('btn-sql-importar').addEventListener('click',function(){document.getElementById('arq-sqlite').click();});
+  document.getElementById('arq-sqlite').addEventListener('change',function(ev){
+    var f=ev.target.files[0]; if(!f)return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{window.__escalaSQL.replace(new Uint8Array(reader.result));toast('Banco SQLite importado. A página será recarregada.');setTimeout(()=>location.reload(),700);}
+      catch(e){toast('Arquivo SQLite inválido.');}
+    };
+    reader.readAsArrayBuffer(f); ev.target.value='';
+  });
+
+  /* -------- inicialização -------- */
+  document.getElementById('mes-ant').addEventListener('click', function(){ irParaMes(-1); });
+  document.getElementById('mes-prox').addEventListener('click', function(){ irParaMes(1); });
+  document.getElementById('btn-gerar').addEventListener('click', gerar);
+  document.getElementById('btn-limpar').addEventListener('click', limpar);
+  document.querySelectorAll('.aba').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.aba').forEach(function(x){ x.classList.toggle('ativa', x===b); });
+      document.querySelectorAll('.painel').forEach(function(p){ p.classList.toggle('ativo', p.id === 'painel-'+b.dataset.aba); });
+    });
+  });
+
+  ligarConfiguracoes();
+  atualizarTudo();
+  window.addEventListener('beforeunload', salvarMes);
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
 </body>
 </html>
