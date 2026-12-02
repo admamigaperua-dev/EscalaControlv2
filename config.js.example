@@ -1,0 +1,6 @@
+// Configuração pública do Supabase. A chave anon é feita para uso no navegador.
+// Não coloque senhas de usuários ou a chave service_role neste arquivo.
+window.ESCALAFLOW_CONFIG = {
+  url: 'COLE_A_URL_DO_PROJETO_SUPABASE',
+  anonKey: 'COLE_A_CHAVE_ANON_PUBLICA_DO_SUPABASE'
+};
