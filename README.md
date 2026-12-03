@@ -1,5 +1,19 @@
 # EscalaFlow — Gestor de Escalas com sincronização online
 
+## Novidades desta atualização
+
+- **Tema claro/escuro**: botão "🌓 Tema" no cabeçalho alterna entre claro, escuro e automático (segue o sistema). A preferência fica salva no navegador.
+- **Personalização de cores**: botão "🎨 Cores" abre um painel para escolher a cor de cada turno (ABR, INT, INT 2, INT 3, FEC, FOL), a cor de destaque dos botões e a cor do cabeçalho. As cores escolhidas valem também na impressão/PDF e ficam salvas automaticamente (no navegador e no banco SQLite sincronizado).
+- **Banco SQLite relacional (CRUD)**: além da tabela `kv` já existente (usada internamente pelo app), o banco local agora também mantém tabelas relacionais `filiais`, `pessoas` e `escala_dias`, atualizadas automaticamente a cada alteração (inserção, atualização e exclusão) e incluídas no arquivo exportado em "Dados ▾ → Exportar banco SQLite (.sqlite)".
+- **Dados extraídos da escala de Dezembro/2026**: veja `dados-extraidos-dezembro-2026.json` (no formato aceito por "Importar JSON nesta filial") e `banco-escalas.sql` (script pronto para popular um banco SQLite com os mesmos dados, incluindo a pessoa/linha "SUPORTE" que aparece na imagem original).
+
+### Como importar os dados de Dezembro/2026 extraídos da imagem
+
+1. Abra o site e clique em "Dados ▾" → "Importar JSON nesta filial".
+2. Selecione o arquivo `dados-extraidos-dezembro-2026.json`.
+3. Navegue até Dezembro de 2026 no seletor de mês para conferir a escala importada.
+
+
 Aplicação web para escalas mensais por filial. Agora pode autenticar usuários e sincronizar o estado compartilhado entre navegadores/dispositivos por meio do Supabase (PostgreSQL + Realtime).
 
 ## Arquitetura

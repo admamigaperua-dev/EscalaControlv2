@@ -8,6 +8,7 @@
 <script>
   window.tailwind = window.tailwind || {};
   tailwind.config = {
+    darkMode: 'class',
     theme: {
       extend: {
         colors: {
@@ -31,7 +32,51 @@
     --fol-bg:#eef1f6; --fol-tx:#48506b;
     --ok-bg:#d2f7e9;  --ok-tx:#115e59;
     --erro-bg:#fee2e2;--erro-tx:#b91c1c;
+    --accent:#0f766e; --accent-2:#0d9488;
+    --superficie:#ffffff; --superficie-2:#f8fafc;
+    --borda:#e2e8f0; --borda-2:#e9edf3;
+    --texto:#1e293b; --texto-dim:#64748b; --texto-fraco:#94a3b8;
+    --body-bg:#f1f5f9;
+    --header:#172554; --header-2:#1e3a8a;
+    color-scheme: light;
   }
+  .bg-marca-500{background-color:var(--accent) !important}
+  .bg-marca-600{background-color:var(--accent-2) !important}
+  .border-marca-500{border-color:var(--accent) !important}
+  .text-marca-700{color:var(--accent) !important}
+  header.bg-tinta-900{background-color:var(--header) !important}
+  .bg-tinta-800{background-color:var(--header-2) !important}
+  .bg-tinta-700{background-color:var(--header-2) !important;filter:brightness(1.12)}
+  .border-tinta-700{border-color:var(--header-2) !important}
+  .border-b-4.border-marca-500{border-color:var(--accent) !important}
+  html.dark{
+    --superficie:#1e293b; --superficie-2:#0f172a;
+    --borda:#334155; --borda-2:#334155;
+    --texto:#e2e8f0; --texto-dim:#94a3b8; --texto-fraco:#64748b;
+    --body-bg:#0b1220;
+    color-scheme: dark;
+  }
+  html.dark body{ background:var(--body-bg) !important; color:var(--texto) !important; }
+  html.dark .card, html.dark table.lista, html.dark #menu-dados, html.dark #modal-imprimir>div,
+  html.dark .kpi, html.dark details{ background:var(--superficie) !important; border-color:var(--borda) !important; color:var(--texto); }
+  html.dark .grade-wrap{ border-color:var(--borda); }
+  html.dark table.grade th, html.dark table.grade td.nome, html.dark tfoot td{ background:var(--superficie-2) !important; color:var(--texto); border-color:var(--borda-2) !important; }
+  html.dark table.grade th.nome{ background:var(--superficie-2) !important; }
+  html.dark table.grade td.nome{ background:var(--superficie) !important; }
+  html.dark table.grade th, html.dark table.grade td{ border-color:var(--borda-2) !important; }
+  html.dark table.lista th, html.dark table.lista td{ border-color:var(--borda-2) !important; color:var(--texto); }
+  html.dark table.lista th{ color:var(--texto-fraco); }
+  html.dark input, html.dark select:not([class*="chip"]):not(table.grade select){ background:var(--superficie) !important; color:var(--texto) !important; border-color:var(--borda) !important; }
+  html.dark #menu-dados button{ color:var(--texto) !important; }
+  html.dark #menu-dados button:hover{ background:var(--superficie-2) !important; }
+  html.dark .aba{ color:var(--texto-dim); }
+  html.dark .abas{ border-color:var(--borda); }
+  html.dark .text-slate-500, html.dark .text-slate-400, html.dark .text-slate-600, html.dark .text-slate-700{ color:var(--texto-dim) !important; }
+  html.dark .border-slate-300, html.dark .border-slate-200{ border-color:var(--borda) !important; }
+  html.dark .bg-slate-100{ background:var(--body-bg) !important; }
+  html.dark button.border-slate-300, html.dark button.border-slate-200{ color:var(--texto) !important; }
+  html.dark ::-webkit-scrollbar-thumb{ background:#475569; }
+  html.dark .toast{ background:#0f172a; }
   *{box-sizing:border-box}
   body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   ::-webkit-scrollbar{height:10px;width:10px}
@@ -50,13 +95,13 @@
   .chip.fec{background:var(--fec-bg);color:var(--fec-tx)}
   .chip.fol{background:var(--fol-bg);color:var(--fol-tx)}
 
-  .grade-wrap{overflow-x:auto;border-radius:12px;border:1px solid #e2e8f0}
+  .grade-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--borda)}
   table.grade{border-collapse:collapse;width:max-content;min-width:100%}
-  table.grade th,table.grade td{border-bottom:1px solid #e9edf3;border-right:1px solid #e9edf3;padding:0;text-align:center}
-  table.grade th{background:#f8fafc;font-weight:700;font-size:11px;padding:5px 2px;min-width:44px;color:#475569}
-  table.grade th.nome,table.grade td.nome{position:sticky;left:0;background:#fff;z-index:2;text-align:left;min-width:168px;padding:7px 10px}
-  table.grade th.nome{background:#f8fafc;z-index:3}
-  table.grade th.fds,table.grade td.fds{background:#f8fafc}
+  table.grade th,table.grade td{border-bottom:1px solid var(--borda-2);border-right:1px solid var(--borda-2);padding:0;text-align:center}
+  table.grade th{background:var(--superficie-2);font-weight:700;font-size:11px;padding:5px 2px;min-width:44px;color:var(--texto-dim)}
+  table.grade th.nome,table.grade td.nome{position:sticky;left:0;background:var(--superficie);z-index:2;text-align:left;min-width:168px;padding:7px 10px;color:var(--texto)}
+  table.grade th.nome{background:var(--superficie-2);z-index:3}
+  table.grade th.fds,table.grade td.fds{background:var(--superficie-2)}
   table.grade th.inicio-semana,table.grade td.inicio-semana{border-left:2px solid #cbd5e1}
   table.grade select{width:100%;border:none;padding:9px 2px;font-size:12px;text-align:center;background:transparent;font-weight:600;color:#334155}
   table.grade select.abr{background:var(--abr-bg);color:var(--abr-tx)}
@@ -65,16 +110,16 @@
   table.grade select.int3{background:var(--int3-bg);color:var(--int3-tx)}
   table.grade select.fec{background:var(--fec-bg);color:var(--fec-tx)}
   table.grade select.fol{background:var(--fol-bg);color:var(--fol-tx)}
-  .sub{color:#94a3b8;font-size:10px;font-weight:500;display:block}
+  .sub{color:var(--texto-fraco);font-size:10px;font-weight:500;display:block}
   .remover{border:none;background:none;color:#be123c;cursor:pointer;padding:0 4px;font-size:16px;line-height:1}
-  tfoot td{font-size:11px;font-weight:700;background:#f8fafc;padding:6px 2px}
-  tfoot td.nome{text-align:left;padding:6px 10px;position:sticky;left:0;background:#f8fafc}
+  tfoot td{font-size:11px;font-weight:700;background:var(--superficie-2);padding:6px 2px}
+  tfoot td.nome{text-align:left;padding:6px 10px;position:sticky;left:0;background:var(--superficie-2)}
   tfoot td.ok{color:var(--ok-tx);background:var(--ok-bg)}
   tfoot td.ruim{color:var(--erro-tx);background:var(--erro-bg)}
 
   table.lista{border-collapse:collapse;width:100%}
-  table.lista th,table.lista td{border-bottom:1px solid #e9edf3;padding:8px;text-align:left;vertical-align:top;font-size:13px}
-  table.lista th{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.03em}
+  table.lista th,table.lista td{border-bottom:1px solid var(--borda-2);padding:8px;text-align:left;vertical-align:top;font-size:13px}
+  table.lista th{font-size:11px;color:var(--texto-fraco);text-transform:uppercase;letter-spacing:.03em}
   .dia-folga{background:var(--fol-bg);color:var(--fol-tx);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700}
 
   .kpi b{display:block;font-size:26px;color:#172554}
@@ -85,8 +130,9 @@
   .toast.ativo{opacity:1}
 
   @media print{
+    html.dark{ --superficie:#ffffff; --superficie-2:#f8fafc; --borda:#e2e8f0; --borda-2:#e9edf3; --texto:#1e293b; --texto-dim:#64748b; --texto-fraco:#94a3b8; --body-bg:#ffffff; }
     .nao-imprimir, header .area-acoes, .abas, #seletor-mes{display:none !important}
-    body{background:#fff;font-size:10px}
+    body{background:#fff !important;color:#1e293b !important;font-size:10px}
     main{padding:0 !important;max-width:none !important}
     .painel{display:none !important}
     #painel-escala{display:block !important}
@@ -121,6 +167,7 @@
   @media print {
     button, input, select { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   }
+  html.dark button:not(.bg-tinta-800):not(.bg-tinta-700):not(.bg-slate-900):not(#btn-sair):not(.bg-marca-500):not(.bg-marca-600){ color: var(--texto); }
 </style>
 </head>
 <body class="bg-slate-100 text-slate-800 overflow-hidden" data-pg-folgas="0" data-pg-conf="0" data-pg-legenda="1">
@@ -146,6 +193,8 @@
       <button id="btn-filial-nova" class="nao-imprimir text-xs px-2 py-1.5 rounded-lg bg-tinta-800 hover:bg-tinta-700 border border-tinta-700" title="Nova filial">+ filial</button>
       <button id="btn-filial-renomear" class="nao-imprimir text-xs px-2 py-1.5 rounded-lg bg-tinta-800 hover:bg-tinta-700 border border-tinta-700" title="Renomear filial">renomear</button>
       <button id="btn-filial-excluir" class="nao-imprimir text-xs px-2 py-1.5 rounded-lg bg-tinta-800 hover:bg-tinta-700 border border-tinta-700 text-rose-300" title="Excluir filial">excluir</button>
+      <button id="btn-tema" class="nao-imprimir text-xs px-2 py-1.5 rounded-lg bg-tinta-800 hover:bg-tinta-700 border border-tinta-700" title="Alternar tema claro/escuro">🌓 Tema</button>
+      <button id="btn-cores" class="nao-imprimir text-xs px-2 py-1.5 rounded-lg bg-tinta-800 hover:bg-tinta-700 border border-tinta-700" title="Personalizar cores">🎨 Cores</button>
     </div>
   </div>
   <div class="max-w-6xl mx-auto px-4 pb-3 flex flex-wrap items-center gap-3 justify-between">
@@ -244,6 +293,27 @@
     <div class="flex gap-2 justify-end">
       <button id="btn-imprimir-cancelar" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm">Cancelar</button>
       <button id="btn-imprimir-ok" class="px-3 py-1.5 rounded-lg bg-marca-500 text-white text-sm font-semibold">Gerar</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-cores" class="hidden fixed inset-0 bg-slate-900/40 flex items-center justify-center z-40 nao-imprimir">
+  <div class="card w-[92%] max-w-md rounded-xl p-5" style="background:var(--superficie);color:var(--texto)">
+    <h2 class="font-bold mb-1">Personalizar cores</h2>
+    <p class="text-xs mb-3" style="color:var(--texto-dim)">Vale para a tela e para a impressão/PDF. Fica salvo neste navegador (e no banco SQLite sincronizado).</p>
+    <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm mb-3">
+      <label class="flex items-center justify-between gap-2">ABR <input type="color" data-cor="abr-bg" class="h-8 w-12 rounded border"></label>
+      <label class="flex items-center justify-between gap-2">INT <input type="color" data-cor="int-bg" class="h-8 w-12 rounded border"></label>
+      <label class="flex items-center justify-between gap-2">INT 2 <input type="color" data-cor="int2-bg" class="h-8 w-12 rounded border"></label>
+      <label class="flex items-center justify-between gap-2">INT 3 <input type="color" data-cor="int3-bg" class="h-8 w-12 rounded border"></label>
+      <label class="flex items-center justify-between gap-2">FEC <input type="color" data-cor="fec-bg" class="h-8 w-12 rounded border"></label>
+      <label class="flex items-center justify-between gap-2">FOL <input type="color" data-cor="fol-bg" class="h-8 w-12 rounded border"></label>
+      <label class="flex items-center justify-between gap-2">Destaque (botões) <input type="color" data-cor="accent" class="h-8 w-12 rounded border"></label>
+      <label class="flex items-center justify-between gap-2">Cabeçalho <input type="color" data-cor="header" class="h-8 w-12 rounded border"></label>
+    </div>
+    <div class="flex gap-2 justify-end">
+      <button id="btn-cores-padrao" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm">Restaurar padrão</button>
+      <button id="btn-cores-fechar" class="px-3 py-1.5 rounded-lg bg-marca-500 text-white text-sm font-semibold">Concluído</button>
     </div>
   </div>
 </div>
@@ -446,7 +516,15 @@ window.dbReady = (async function(){
     req.onsuccess=()=>resolve(req.result || null); req.onerror=()=>resolve(null);
   });
   let db = bytes ? new SQL.Database(new Uint8Array(bytes)) : new SQL.Database();
-  db.run('CREATE TABLE IF NOT EXISTS kv (chave TEXT PRIMARY KEY, valor TEXT NOT NULL)');
+  function criarTabelasRelacionais(d){
+    d.run('CREATE TABLE IF NOT EXISTS kv (chave TEXT PRIMARY KEY, valor TEXT NOT NULL)');
+    // Tabelas relacionais (CRUD) espelhando o estado da escala, além do kv acima.
+    d.run('CREATE TABLE IF NOT EXISTS filiais (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL UNIQUE, necessario_abertura INTEGER NOT NULL DEFAULT 2, necessario_fechamento INTEGER NOT NULL DEFAULT 2, max_dias_semana INTEGER NOT NULL DEFAULT 5)');
+    d.run('CREATE TABLE IF NOT EXISTS pessoas (id INTEGER PRIMARY KEY AUTOINCREMENT, filial_id INTEGER NOT NULL REFERENCES filiais(id) ON DELETE CASCADE, nome TEXT NOT NULL, UNIQUE(filial_id, nome))');
+    d.run('CREATE TABLE IF NOT EXISTS escala_dias (id INTEGER PRIMARY KEY AUTOINCREMENT, pessoa_id INTEGER NOT NULL REFERENCES pessoas(id) ON DELETE CASCADE, ano_mes TEXT NOT NULL, dia INTEGER NOT NULL, codigo TEXT, UNIQUE(pessoa_id, ano_mes, dia))');
+    d.run('CREATE INDEX IF NOT EXISTS idx_escala_mes ON escala_dias(ano_mes)');
+  }
+  criarTabelasRelacionais(db);
   // Carrega o estado compartilhado da nuvem. Se ainda não existir, publica a base local inicial.
   const cloud = auth.client;
   const remote = await cloud.from('app_state').select('payload').eq('id','principal').maybeSingle();
@@ -516,7 +594,45 @@ window.dbReady = (async function(){
     getOwnPropertyDescriptor(){return {enumerable:true,configurable:true};}
   });
   try { Object.defineProperty(window,'localStorage',{configurable:true,value:storage}); } catch(e) { window.localStorage=storage; }
-  window.__escalaSQL={get db(){return db;},replace(bytes){db=new SQL.Database(new Uint8Array(bytes));db.run('CREATE TABLE IF NOT EXISTS kv (chave TEXT PRIMARY KEY, valor TEXT NOT NULL)');persist();}};
+  function upsertFilialRelacional(nome, cfg){
+    db.run('INSERT INTO filiais(nome,necessario_abertura,necessario_fechamento,max_dias_semana) VALUES(?,?,?,?) ON CONFLICT(nome) DO UPDATE SET necessario_abertura=excluded.necessario_abertura, necessario_fechamento=excluded.necessario_fechamento, max_dias_semana=excluded.max_dias_semana',
+      [nome, cfg.necessarioAbertura||2, cfg.necessarioFechamento||2, cfg.maxDiasSemana||5]);
+    var r = db.exec('SELECT id FROM filiais WHERE nome=?', [nome]);
+    var filialId = r.length ? r[0].values[0][0] : null;
+    (cfg.equipe||[]).forEach(function(p){
+      db.run('INSERT INTO pessoas(filial_id,nome) VALUES(?,?) ON CONFLICT(filial_id,nome) DO NOTHING', [filialId, p]);
+    });
+    return filialId;
+  }
+  function upsertDiaRelacional(filialId, pessoaNome, anoMes, dia, codigo){
+    var r = db.exec('SELECT id FROM pessoas WHERE filial_id=? AND nome=?', [filialId, pessoaNome]);
+    var pessoaId = r.length ? r[0].values[0][0] : null;
+    if (pessoaId === null) return;
+    if (codigo) {
+      db.run('INSERT INTO escala_dias(pessoa_id,ano_mes,dia,codigo) VALUES(?,?,?,?) ON CONFLICT(pessoa_id,ano_mes,dia) DO UPDATE SET codigo=excluded.codigo', [pessoaId, anoMes, dia, codigo]);
+    } else {
+      db.run('DELETE FROM escala_dias WHERE pessoa_id=? AND ano_mes=? AND dia=?', [pessoaId, anoMes, dia]);
+    }
+  }
+  function listarDiasRelacional(filialId, anoMes){
+    var out = {};
+    var r = db.exec('SELECT p.nome, e.dia, e.codigo FROM escala_dias e JOIN pessoas p ON p.id=e.pessoa_id WHERE p.filial_id=? AND e.ano_mes=?', [filialId, anoMes]);
+    if (r.length) r[0].values.forEach(function(row){ out[row[0]] = out[row[0]] || {}; out[row[0]][row[1]] = row[2]; });
+    return out;
+  }
+  function excluirPessoaRelacional(filialId, nome){
+    db.run('DELETE FROM pessoas WHERE filial_id=? AND nome=?', [filialId, nome]);
+  }
+  window.__escalaSQL={
+    get db(){return db;},
+    replace(bytes){db=new SQL.Database(new Uint8Array(bytes));criarTabelasRelacionais(db);persist();},
+    // API CRUD relacional (tabelas filiais/pessoas/escala_dias), além do kv já usado pelo app.
+    upsertFilial(nome,cfg){ var id=upsertFilialRelacional(nome,cfg); persist(); return id; },
+    upsertDia(filialId,pessoa,anoMes,dia,codigo){ upsertDiaRelacional(filialId,pessoa,anoMes,dia,codigo); persist(); },
+    listarDias(filialId,anoMes){ return listarDiasRelacional(filialId,anoMes); },
+    excluirPessoa(filialId,nome){ excluirPessoaRelacional(filialId,nome); persist(); },
+    idFilial(nome){ var r=db.exec('SELECT id FROM filiais WHERE nome=?',[nome]); return r.length?r[0].values[0][0]:null; }
+  };
   if(!remote.data) scheduleCloudSync();
   return true;
 })();
@@ -560,7 +676,10 @@ window.dbReady = (async function(){
       return c;
     } catch(e){ return padrao; }
   }
-  function salvarConfig(f, cfg){ localStorage.setItem(chaveConfig(f), JSON.stringify(cfg)); }
+  function salvarConfig(f, cfg){
+    localStorage.setItem(chaveConfig(f), JSON.stringify(cfg));
+    try { if (window.__escalaSQL) window.__escalaSQL.upsertFilial(f, cfg); } catch(e){}
+  }
   function listarMesesSalvos(f){
     var out = [];
     Object.keys(localStorage).forEach(function(k){
@@ -603,7 +722,21 @@ window.dbReady = (async function(){
     } catch(err) {}
     return e;
   }
-  function salvarMes(){ localStorage.setItem(chaveMes(filialAtual(), estado.ano, estado.mes), JSON.stringify({ celulas: estado.celulas })); }
+  function salvarMes(){
+    localStorage.setItem(chaveMes(filialAtual(), estado.ano, estado.mes), JSON.stringify({ celulas: estado.celulas }));
+    try {
+      if (window.__escalaSQL) {
+        var filialId = window.__escalaSQL.idFilial(filialAtual());
+        if (filialId !== null) {
+          var anoMes = estado.ano + '-' + String(estado.mes+1).padStart(2,'0');
+          var total = C.diasNoMes(estado.ano, estado.mes);
+          estado.equipe.forEach(function(nome){
+            for (var d=1; d<=total; d++) window.__escalaSQL.upsertDia(filialId, nome, anoMes, d, C.valor(estado, nome, d) || '');
+          });
+        }
+      }
+    } catch(e){}
+  }
 
   /* -------- utilidades de UI -------- */
   function el(tag, props, filhos){
@@ -813,6 +946,7 @@ window.dbReady = (async function(){
     delete estado.celulas[nome];
     salvarConfig(filialAtual(), config);
     salvarMes();
+    try { if (window.__escalaSQL) { var fid = window.__escalaSQL.idFilial(filialAtual()); if (fid!==null) window.__escalaSQL.excluirPessoa(fid, nome); } } catch(e){}
     atualizarTudo();
   }
   document.getElementById('btn-adicionar').addEventListener('click', adicionar);
@@ -1117,7 +1251,87 @@ window.dbReady = (async function(){
     });
   });
 
+  /* -------- tema claro/escuro -------- */
+  var CHAVE_TEMA = PREFIXO + 'tema';
+  function temaSalvo(){ return localStorage.getItem(CHAVE_TEMA) || 'sistema'; }
+  function aplicarTema(modo){
+    var escuro = modo === 'escuro' || (modo === 'sistema' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark', escuro);
+  }
+  document.getElementById('btn-tema').addEventListener('click', function(){
+    var atual = temaSalvo();
+    var proximo = atual === 'claro' ? 'escuro' : (atual === 'escuro' ? 'sistema' : 'claro');
+    localStorage.setItem(CHAVE_TEMA, proximo);
+    aplicarTema(proximo);
+    toast('Tema: ' + (proximo === 'sistema' ? 'automático (sistema)' : proximo));
+  });
+  aplicarTema(temaSalvo());
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){
+      if (temaSalvo() === 'sistema') aplicarTema('sistema');
+    });
+  }
+
+  /* -------- personalização de cores -------- */
+  var CHAVE_CORES = PREFIXO + 'cores';
+  var CORES_PADRAO = {
+    'abr-bg': '#8bcab2', 'int-bg': '#ede9fe', 'int2-bg': '#fae8ff', 'int3-bg': '#e0f2fe',
+    'fec-bg': '#ffe4e6', 'fol-bg': '#eef1f6', 'accent': '#0f766e', 'header': '#172554'
+  };
+  function coresSalvas(){
+    try { return Object.assign({}, CORES_PADRAO, JSON.parse(localStorage.getItem(CHAVE_CORES) || 'null') || {}); }
+    catch(e){ return Object.assign({}, CORES_PADRAO); }
+  }
+  function corParaTexto(hexBg){
+    var h = hexBg.replace('#','');
+    if (h.length===3) h = h.split('').map(function(c){return c+c;}).join('');
+    var r=parseInt(h.substr(0,2),16), g=parseInt(h.substr(2,2),16), b=parseInt(h.substr(4,2),16);
+    var luz = (0.299*r+0.587*g+0.114*b)/255;
+    return luz > 0.6 ? '#1e293b' : '#ffffff';
+  }
+  function aplicarCores(cores){
+    var raiz = document.documentElement.style;
+    raiz.setProperty('--abr-bg', cores['abr-bg']);   raiz.setProperty('--abr-tx', corParaTexto(cores['abr-bg']));
+    raiz.setProperty('--int-bg', cores['int-bg']);   raiz.setProperty('--int-tx', corParaTexto(cores['int-bg']));
+    raiz.setProperty('--int2-bg', cores['int2-bg']); raiz.setProperty('--int2-tx', corParaTexto(cores['int2-bg']));
+    raiz.setProperty('--int3-bg', cores['int3-bg']); raiz.setProperty('--int3-tx', corParaTexto(cores['int3-bg']));
+    raiz.setProperty('--fec-bg', cores['fec-bg']);   raiz.setProperty('--fec-tx', corParaTexto(cores['fec-bg']));
+    raiz.setProperty('--fol-bg', cores['fol-bg']);   raiz.setProperty('--fol-tx', corParaTexto(cores['fol-bg']));
+    raiz.setProperty('--accent', cores.accent);      raiz.setProperty('--accent-2', cores.accent);
+    raiz.setProperty('--header', cores.header);      raiz.setProperty('--header-2', cores.header);
+  }
+  function preencherModalCores(){
+    var cores = coresSalvas();
+    document.querySelectorAll('#modal-cores input[data-cor]').forEach(function(inp){
+      inp.value = cores[inp.dataset.cor];
+    });
+  }
+  document.getElementById('btn-cores').addEventListener('click', function(){
+    preencherModalCores();
+    document.getElementById('modal-cores').classList.remove('hidden');
+  });
+  document.getElementById('btn-cores-fechar').addEventListener('click', function(){
+    document.getElementById('modal-cores').classList.add('hidden');
+  });
+  document.getElementById('btn-cores-padrao').addEventListener('click', function(){
+    localStorage.removeItem(CHAVE_CORES);
+    aplicarCores(coresSalvas());
+    preencherModalCores();
+    toast('Cores restauradas ao padrão.');
+  });
+  document.querySelectorAll('#modal-cores input[data-cor]').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      var cores = coresSalvas();
+      cores[inp.dataset.cor] = inp.value;
+      localStorage.setItem(CHAVE_CORES, JSON.stringify(cores));
+      aplicarCores(cores);
+    });
+  });
+  aplicarCores(coresSalvas());
+
   ligarConfiguracoes();
+  salvarConfig(filialAtual(), config);
+  salvarMes();
   atualizarTudo();
   window.addEventListener('beforeunload', salvarMes);
 })();
