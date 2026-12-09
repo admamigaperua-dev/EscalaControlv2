@@ -153,21 +153,38 @@
   }
 </style>
 <style id="escalaflow-contraste-botoes">
-  /* Contraste dos controles sem sobrescrever exceções de cor intencionais. */
+  /* Contraste dos controles: cada botão define fundo E texto juntos,
+     para nunca ficar branco sobre branco (inclusive se o Tailwind CDN não carregar). */
   button { color: #172554; }
-  button.bg-tinta-800, button.bg-tinta-700, button.bg-slate-900,
-  #btn-sair { color: #ffffff; }
-  button.bg-marca-500, button.bg-marca-600 { color: #ffffff; }
-  #btn-gerar { color: #172554; }
-  #btn-filial-excluir, #btn-limpar { color: #fda4af; }
-  #menu-dados button, button.bg-white,
-  button.border-slate-300, button.border-slate-200 { color: #334155; }
   button:disabled { opacity: .55; cursor: not-allowed; }
   button:hover { text-decoration: none; }
+
+  /* Botões do cabeçalho (fundo azul escuro) -> texto branco */
+  header button.bg-tinta-800, header button.bg-tinta-700, header button.bg-slate-900,
+  #btn-sair { color: #ffffff !important; }
+  #btn-sair { background-color: #0f172a !important; }
+  #btn-filial-excluir, #btn-limpar { color: #fda4af !important; }
+
+  /* Botões de destaque (verde/teal) -> texto branco */
+  button.bg-marca-500, button.bg-marca-600, #btn-gerar,
+  #btn-imprimir-ok, #btn-cores-fechar, #btn-adicionar {
+    background-color: var(--accent) !important; color: #ffffff !important;
+  }
+  #auth-submit { background-color: #0f766e; color: #ffffff; }
+  #auth-submit:hover { background-color: #115e59; }
+
+  /* Menu "Dados" e janelas: fundo e texto acompanham o tema claro/escuro */
+  #menu-dados { background-color: var(--superficie); color: var(--texto); }
+  #menu-dados button { background-color: transparent; color: var(--texto) !important; }
+  #menu-dados button:hover { background-color: var(--superficie-2); }
+  #modal-imprimir > div, #modal-cores > div { background-color: var(--superficie); color: var(--texto); }
+  #modal-imprimir input, #modal-imprimir select { color: var(--texto); }
+  button.border-slate-300, button.border-slate-200 { background-color: transparent; color: var(--texto) !important; }
+  #auth-form { background-color: #ffffff; color: #1e293b; }
+
   @media print {
     button, input, select { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   }
-  html.dark button:not(.bg-tinta-800):not(.bg-tinta-700):not(.bg-slate-900):not(#btn-sair):not(.bg-marca-500):not(.bg-marca-600){ color: var(--texto); }
 </style>
 </head>
 <body class="bg-slate-100 text-slate-800 overflow-hidden" data-pg-folgas="0" data-pg-conf="0" data-pg-legenda="1">
