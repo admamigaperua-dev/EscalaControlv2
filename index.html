@@ -129,27 +129,39 @@
   .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172554;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;font-size:13px}
   .toast.ativo{opacity:1}
 
+  #area-impressao{display:none}
   @media print{
-    html.dark{ --superficie:#ffffff; --superficie-2:#f8fafc; --borda:#e2e8f0; --borda-2:#e9edf3; --texto:#1e293b; --texto-dim:#64748b; --texto-fraco:#94a3b8; --body-bg:#ffffff; }
-    .nao-imprimir, header .area-acoes, .abas, #seletor-mes{display:none !important}
-    body{background:#fff !important;color:#1e293b !important;font-size:10px}
-    main{padding:0 !important;max-width:none !important}
-    .painel{display:none !important}
-    #painel-escala{display:block !important}
-    body[data-pg-folgas="1"] #painel-folgas{display:block !important;margin-top:6mm}
-    body[data-pg-conf="1"] #painel-conferencia{display:block !important;margin-top:6mm}
-    body[data-pg-legenda="0"] .legenda{display:none !important}
-    body[data-pg-pessoas="0"] table.grade th.nome,body[data-pg-pessoas="0"] table.grade td.nome,body[data-pg-pessoas="0"] tfoot td.nome{display:none !important}
-    body[data-pg-dias="0"] table.grade thead th:not(.nome),body[data-pg-dias="0"] table.grade tbody td:not(.nome){display:none !important}
-    body[data-pg-cobertura="0"] table.grade tfoot{display:none !important}
-    .card{border:none !important;padding:0 !important;box-shadow:none !important}
     @page{size:A4 landscape;margin:6mm}
-    table.grade th.nome,table.grade td.nome{position:static}
-    .grade-wrap{overflow:visible;border:none}
-    table.grade{width:100%;min-width:0;table-layout:fixed}
-    table.grade th,table.grade td{min-width:0 !important}
-    table.grade th.nome,table.grade td.nome{width:32mm;min-width:32mm !important;font-size:15px;padding:0 3mm}
-    table.grade select{font-size:13px;font-weight:700;padding:0;text-align-last:center}
+    *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+    html,body{background:#fff !important;color:#1e293b !important;margin:0 !important;padding:0 !important;height:auto !important;overflow:visible !important}
+    body > *:not(#area-impressao){display:none !important}
+    #area-impressao{display:block !important;box-sizing:border-box;width:100%;padding:0 .5mm;font-size:9pt;line-height:1.25}
+    #area-impressao h2{font-size:13pt;font-weight:800;margin:0 0 1mm}
+    #area-impressao h3{font-size:10pt;font-weight:800;margin:0 0 1.5mm}
+    #area-impressao .pi-bloco + .pi-bloco{margin-top:5mm}
+    #area-impressao .pi-nova-pagina{break-before:page;margin-top:0 !important}
+    #area-impressao .pi-legenda{display:flex;flex-wrap:wrap;gap:2mm 5mm;margin:1.5mm 0 2.5mm;font-size:8.5pt}
+    #area-impressao table{width:100%;border-collapse:collapse;table-layout:fixed}
+    #area-impressao thead{display:table-header-group}
+    #area-impressao tr{break-inside:avoid}
+    #area-impressao th,#area-impressao td{border:.2mm solid #94a3b8;padding:.8mm .3mm;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
+    #area-impressao th{background:#e2e8f0;font-size:8pt;font-weight:800}
+    #area-impressao .pi-esq{text-align:left;padding-left:1.5mm;font-weight:700}
+    #area-impressao .pi-grade td{height:6.5mm;font-size:7pt;font-weight:800;overflow-wrap:normal;white-space:nowrap;padding:0}
+    #area-impressao .pi-grade td.pi-esq{font-size:9pt;white-space:normal;padding-left:1.5mm}
+    #area-impressao .pi-grade th{padding:.6mm 0}
+    #area-impressao .pi-grade th small{display:block;font-size:6.5pt;font-weight:600}
+    #area-impressao .pi-fds{background:#cbd5e1}
+    #area-impressao .abr{background:var(--abr-bg);color:var(--abr-tx)}
+    #area-impressao .int{background:var(--int-bg);color:var(--int-tx)}
+    #area-impressao .int2{background:var(--int2-bg);color:var(--int2-tx)}
+    #area-impressao .int3{background:var(--int3-bg);color:var(--int3-tx)}
+    #area-impressao .fec{background:var(--fec-bg);color:var(--fec-tx)}
+    #area-impressao .fol{background:var(--fol-bg);color:var(--fol-tx)}
+    #area-impressao .pi-ok{background:#d2f7e9;color:#115e59}
+    #area-impressao .pi-ruim{background:#fee2e2;color:#b91c1c}
+    #area-impressao .pi-chip{display:inline-block;border-radius:1mm;padding:.3mm 1.2mm;margin:.3mm;font-weight:700;font-size:8pt}
+    #area-impressao .pi-cont{display:block;font-size:7pt;font-weight:800;margin-bottom:.3mm}
   }
 </style>
 <style id="escalaflow-contraste-botoes">
@@ -182,12 +194,9 @@
   button.border-slate-300, button.border-slate-200 { background-color: transparent; color: var(--texto) !important; }
   #auth-form { background-color: #ffffff; color: #1e293b; }
 
-  @media print {
-    button, input, select { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  }
 </style>
 </head>
-<body class="bg-slate-100 text-slate-800 overflow-hidden" data-pg-folgas="0" data-pg-conf="0" data-pg-legenda="1">
+<body class="bg-slate-100 text-slate-800 overflow-hidden">
 <div id="auth-screen" class="fixed inset-0 z-[100] flex hidden items-center justify-center bg-slate-950/90 p-4">
   <form id="auth-form" class="w-full max-w-sm rounded-2xl bg-white p-7 shadow-2xl space-y-4">
     <div class="text-center"><div class="text-3xl mb-2">🔐</div><h1 class="text-2xl font-bold text-slate-900">Acesso restrito</h1><p class="text-sm text-slate-500 mt-1">Entre com um dos dois usuários autorizados</p></div>
@@ -297,12 +306,14 @@
 </main>
 
 <div class="toast" id="toast"></div>
+<div id="area-impressao"></div>
 
 <div id="modal-imprimir" class="hidden fixed inset-0 bg-slate-900/40 flex items-center justify-center z-40 nao-imprimir">
   <div class="bg-white rounded-xl p-5 max-w-sm w-[92%]">
     <h2 class="font-bold mb-3">Imprimir escala mensal</h2><label class="block text-sm mb-3">Mês de referência<input id="mes-impressao" type="month" class="block w-full mt-1 border rounded-lg p-2"></label>
     <label class="flex items-center gap-2 mb-2 text-sm"><input type="checkbox" id="chk-pessoas" checked> Nomes da equipe</label>
     <label class="flex items-center gap-2 mb-2 text-sm"><input type="checkbox" id="chk-dias" checked> Dias e turnos</label>
+    <label class="flex items-center gap-2 mb-2 text-sm"><input type="checkbox" id="chk-agenda" checked> Nomes por dia (abertura, intermediários, fechamento, folga)</label>
     <label class="flex items-center gap-2 mb-2 text-sm"><input type="checkbox" id="chk-cobertura" checked> Resumo de cobertura (abertura/fechamento)</label>
     <label class="flex items-center gap-2 mb-2 text-sm"><input type="checkbox" id="chk-legenda" checked> Legenda de turnos</label>
     <label class="flex items-center gap-2 mb-2 text-sm"><input type="checkbox" id="chk-folgas"> Lista de folgas por pessoa</label>
@@ -1176,16 +1187,142 @@ window.dbReady = (async function(){
   document.getElementById('btn-imprimir-cancelar').addEventListener('click', function(){
     document.getElementById('modal-imprimir').classList.add('hidden');
   });
+  var TURNOS = [
+    { v:'ABR', rotulo:'ABR', nome:'Abertura' }, { v:'INT', rotulo:'INT', nome:'Interm.' },
+    { v:'INT2', rotulo:'INT2', nome:'Interm. 2' }, { v:'INT3', rotulo:'INT3', nome:'Interm. 3' },
+    { v:'FEC', rotulo:'FEC', nome:'Fechamento' }, { v:'FOL', rotulo:'FOL', nome:'Folga' }
+  ];
+  var SEMANA = ['dom','seg','ter','qua','qui','sex','sáb'];
+
+  function marcado(id){ return document.getElementById(id).checked; }
+  function tituloMes(){ return document.getElementById('titulo-mes').textContent; }
+  function tr(celulas){ return el('tr', null, celulas); }
+  function td(texto, classe){ return el('td', { class: classe || '', text: texto }); }
+  function th(texto, classe){ return el('th', { class: classe || '', text: texto }); }
+  function tabelaImpressao(classe, larguras, cabecalho, linhas){
+    var cols = el('colgroup', null, larguras.map(function(w){ var c = el('col'); if (w) c.style.width = w; return c; }));
+    return el('table', { class: classe }, [cols, el('thead', null, [tr(cabecalho)]), el('tbody', null, linhas)]);
+  }
+  function legendaImpressao(){
+    return el('div', { class:'pi-legenda' }, TURNOS.map(function(t){
+      var horario = estado.horarios[t.v];
+      return el('span', null, [
+        el('span', { class:'pi-chip '+t.v.toLowerCase(), text:t.rotulo }),
+        document.createTextNode(' ' + t.nome + (horario ? ' ' + horario : ''))
+      ]);
+    }));
+  }
+
+  /* Quadro mensal: uma linha por pessoa, uma coluna por dia. */
+  function blocoGrade(r){
+    var total = C.diasNoMes(estado.ano, estado.mes);
+    var comNomes = marcado('chk-pessoas'), comDias = marcado('chk-dias');
+    var larguras = [], cab = [], linhas = [], d;
+    if (comNomes) { larguras.push(comDias ? '30mm' : ''); cab.push(th('Pessoa','pi-esq')); }
+    if (comDias) for (d=1; d<=total; d++) {
+      var ds = C.diaSemana(estado.ano, estado.mes, d);
+      larguras.push('');
+      cab.push(el('th', { class:(ds===0||ds===6) ? 'pi-fds' : '' }, [
+        document.createTextNode(String(d)), el('small', { text: SEMANA[ds] })
+      ]));
+    }
+    if (!cab.length) return null;
+    estado.equipe.forEach(function(nome){
+      var cels = comNomes ? [td(nome,'pi-esq')] : [];
+      if (comDias) for (var dia=1; dia<=total; dia++) {
+        var v = C.valor(estado, nome, dia);
+        cels.push(td(v || '—', v.toLowerCase()));
+      }
+      linhas.push(tr(cels));
+    });
+    if (marcado('chk-cobertura') && comNomes && comDias) {
+      [['Abertura','abertura',estado.necessarioAbertura], ['Fechamento','fechamento',estado.necessarioFechamento]].forEach(function(x){
+        linhas.push(tr([td(x[0],'pi-esq')].concat(r.cobertura.map(function(c){
+          return td(c[x[1]]+'/'+x[2], c[x[1]] === x[2] ? 'pi-ok' : 'pi-ruim');
+        }))));
+      });
+    }
+    return el('div', { class:'pi-bloco' }, [tabelaImpressao('pi-grade', larguras, cab, linhas)]);
+  }
+
+  /* Agenda diária: para cada dia do mês, os nomes de quem está em cada turno. */
+  function blocoAgenda(r){
+    var total = C.diasNoMes(estado.ano, estado.mes);
+    var colunas = TURNOS.slice();
+    if (r.vazias) colunas.push({ v:'', nome:'Sem definição' });
+    var cab = [th('Dia')].concat(colunas.map(function(t){
+      var horario = estado.horarios[t.v];
+      return th(t.nome + (horario ? ' ' + horario : ''), t.v.toLowerCase());
+    }));
+    var linhas = [];
+    for (var d=1; d<=total; d++) {
+      var ds = C.diaSemana(estado.ano, estado.mes, d);
+      var cels = [td(String(d).padStart(2,'0')+'/'+String(estado.mes+1).padStart(2,'0')+' '+SEMANA[ds], (ds===0||ds===6) ? 'pi-fds' : '')];
+      colunas.forEach(function(t){
+        var nomes = estado.equipe.filter(function(n){ return C.valor(estado, n, d) === t.v; });
+        var cel = el('td');
+        if (marcado('chk-cobertura') && (t.v === 'ABR' || t.v === 'FEC')) {
+          var nec = t.v === 'ABR' ? estado.necessarioAbertura : estado.necessarioFechamento;
+          cel.appendChild(el('span', { class:'pi-cont '+(nomes.length === nec ? 'pi-ok' : 'pi-ruim'), text: nomes.length+'/'+nec }));
+        }
+        if (!nomes.length) cel.appendChild(document.createTextNode('—'));
+        nomes.forEach(function(n){ cel.appendChild(el('span', { class:'pi-chip '+t.v.toLowerCase(), text:n })); });
+        cels.push(cel);
+      });
+      linhas.push(tr(cels));
+    }
+    var larguras = ['20mm'].concat(colunas.map(function(){ return ''; }));
+    return el('div', { class:'pi-bloco pi-nova-pagina' }, [
+      el('h3', { text:'Nomes por dia · ' + filialAtual() + ' · ' + tituloMes() }),
+      tabelaImpressao('pi-agenda', larguras, cab, linhas)
+    ]);
+  }
+
+  function blocoFolgas(r){
+    var linhas = r.pessoas.map(function(p){
+      var dias = p.folgas.map(function(d){ return String(d).padStart(2,'0')+' '+SEMANA[C.diaSemana(estado.ano, estado.mes, d)]; });
+      return tr([td(p.nome,'pi-esq'), td(dias.join(' · ') || 'nenhuma marcada','pi-esq'), td(String(p.folgas.length)), td(String(p.trabalhados))]);
+    });
+    return el('div', { class:'pi-bloco' }, [
+      el('h3', { text:'Folgas por pessoa' }),
+      tabelaImpressao('', ['35mm','','18mm','25mm'], [th('Pessoa'), th('Folgas'), th('Qtd.'), th('Dias trabalhados')], linhas)
+    ]);
+  }
+
+  function blocoConferencia(r){
+    var itens = r.problemas.length ? r.problemas.map(function(p){ return el('div', { text:'• '+p.msg }); })
+      : [el('div', { text:'Escala completa e dentro das regras 5x2.' })];
+    return el('div', { class:'pi-bloco' }, [el('h3', { text:'Conferência / pendências' })].concat(itens));
+  }
+
+  function montarImpressao(){
+    var area = document.getElementById('area-impressao');
+    var r = C.conferir(estado);
+    area.innerHTML = '';
+    var blocos = [
+      el('h2', { text:'Escala ' + tituloMes() + ' · ' + filialAtual() }),
+      marcado('chk-legenda') ? legendaImpressao() : null,
+      blocoGrade(r),
+      marcado('chk-agenda') && marcado('chk-pessoas') && marcado('chk-dias') ? blocoAgenda(r) : null,
+      marcado('chk-folgas') ? blocoFolgas(r) : null,
+      marcado('chk-conf') ? blocoConferencia(r) : null
+    ];
+    blocos.forEach(function(b){ if (b) area.appendChild(b); });
+  }
+
+  /* Também vale para Ctrl+P e para o "Imprimir" do menu do navegador. */
+  var tituloOriginal = document.title;
+  window.addEventListener('beforeprint', function(){
+    montarImpressao();
+    document.title = 'Escala - ' + filialAtual() + ' - ' + tituloMes(); // nome sugerido do PDF
+  });
+  window.addEventListener('afterprint', function(){ document.title = tituloOriginal; });
+
   document.getElementById('btn-imprimir-ok').addEventListener('click', function(){
     var ref=document.getElementById('mes-impressao').value;
     if(ref){var partes=ref.split('-'); salvarMes(); estado=carregarMes(Number(partes[0]),Number(partes[1])-1); atualizarTudo();}
-    document.body.dataset.pgPessoas = document.getElementById('chk-pessoas').checked ? '1':'0';
-    document.body.dataset.pgDias = document.getElementById('chk-dias').checked ? '1':'0';
-    document.body.dataset.pgCobertura = document.getElementById('chk-cobertura').checked ? '1':'0';
-    document.body.dataset.pgLegenda = document.getElementById('chk-legenda').checked ? '1':'0';
-    document.body.dataset.pgFolgas = document.getElementById('chk-folgas').checked ? '1':'0';
-    document.body.dataset.pgConf = document.getElementById('chk-conf').checked ? '1':'0';
     document.getElementById('modal-imprimir').classList.add('hidden');
+    montarImpressao();
     setTimeout(function(){ window.print(); }, 50);
   });
 
